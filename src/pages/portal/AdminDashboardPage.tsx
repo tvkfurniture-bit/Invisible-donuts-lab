@@ -16,6 +16,7 @@ import {
   Plus,
   Printer,
   RefreshCw,
+  Save,
   Settings,
   Share2,
   Shield,
@@ -79,7 +80,16 @@ interface RecipeIngredientRow {
   packPriceInr: number;
 }
 
-const INITIAL_RECIPE_ROWS: RecipeIngredientRow[] = [
+interface SavedSkuRecipe {
+  rows: RecipeIngredientRow[];
+  batchYield: string;
+  extraPerPc: string;
+  wastagePct: string;
+  pkgCost: string;
+  targetPrice: string;
+}
+
+const SCRATCH_DONUT_RECIPE_ROWS: RecipeIngredientRow[] = [
   { id: 'ing-egg', name: 'Eggs', qtyUsed: 6, unit: 'pcs', packSize: 1, packPriceInr: 8 },
   { id: 'ing-flour', name: 'Flour (Maida)', qtyUsed: 825, unit: 'g', packSize: 1000, packPriceInr: 45 },
   { id: 'ing-sugar', name: 'Sugar', qtyUsed: 125, unit: 'g', packSize: 1000, packPriceInr: 60 },
@@ -88,6 +98,14 @@ const INITIAL_RECIPE_ROWS: RecipeIngredientRow[] = [
   { id: 'ing-imp', name: 'Bread Improver', qtyUsed: 3.7, unit: 'g', packSize: 500, packPriceInr: 350 },
   { id: 'ing-milk', name: 'Milk Powder', qtyUsed: 50, unit: 'g', packSize: 1000, packPriceInr: 550 },
   { id: 'ing-salt', name: 'Salt', qtyUsed: 8, unit: 'g', packSize: 1000, packPriceInr: 28 },
+];
+
+const MEDU_VADA_RECIPE_ROWS: RecipeIngredientRow[] = [
+  { id: 'vada-dal', name: 'Whole Urad Dal (Dhuli)', qtyUsed: 1000, unit: 'g', packSize: 1000, packPriceInr: 150 },
+  { id: 'vada-rice', name: 'Rice Flour / Rava', qtyUsed: 100, unit: 'g', packSize: 1000, packPriceInr: 42 },
+  { id: 'vada-chili', name: 'Green Chilies', qtyUsed: 40, unit: 'g', packSize: 1000, packPriceInr: 80 },
+  { id: 'vada-ginger', name: 'Fresh Ginger', qtyUsed: 25, unit: 'g', packSize: 1000, packPriceInr: 120 },
+  { id: 'vada-spice', name: 'Pepper, Curry Leaf, Hing & Salt', qtyUsed: 1, unit: 'batch', packSize: 1, packPriceInr: 8 },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
@@ -110,8 +128,9 @@ export const AdminDashboardPage: React.FC = () => {
   const [aggRef, setAggRef] = useState('');
   const [aggDate, setAggDate] = useState(() => getIstDateString(0));
 
-  // Interactive Batch Recipe & Final Cost Calculator State
-  const [recipeRows, setRecipeRows] = useState<RecipeIngredientRow[]>(INITIAL_RECIPE_ROWS);
+  // Per-SKU Interactive Batch Recipe & Final Cost Calculator State
+  const [selectedCalcProductId, setSelectedCalcProductId] = useState<string>('');
+  const [recipeRows, setRecipeRows] = useState<RecipeIngredientRow[]>(SCRATCH_DONUT_RECIPE_ROWS);
   const [batchDonutsYield, setBatchDonutsYield] = useState('75');
   const [extraPerDonutInr, setExtraPerDonutInr] = useState('1.82');
   const [calcPackPcs, setCalcPackPcs] = useState('6');
@@ -195,6 +214,58 @@ export const AdminDashboardPage: React.FC = () => {
   const isSuperAdmin = user?.role === 'ADMIN';
   const tomorrowDate = useMemo(() => getIstDateString(1), []);
 
+  const savedSkuRecipes: Record<string, SavedSkuRecipe> = useMemo(() => {
+    try {
+      return JSON.parse(settingsForm.sku_recipes_json || '{}') as Record<string, SavedSkuRecipe>;
+    } catch {
+      return {};
+    }
+  }, [settingsForm.sku_recipes_json]);
+
+  const loadRecipeForProduct = useCallback(
+    (p: Product) => {
+      setSelectedCalcProductId(p.product_id);
+      const saved = savedSkuRecipes[p.product_id];
+      if (saved && Array.isArray(saved.rows) && saved.rows.length > 0) {
+        setRecipeRows(saved.rows);
+        setBatchDonutsYield(saved.batchYield || '75');
+        setExtraPerDonutInr(saved.extraPerPc || '1.82');
+        setCalcWastagePct(saved.wastagePct || '5');
+        setCalcPackPcs(String(p.pack_size_pcs || 6));
+        setCalcPkgPerBox(saved.pkgCost || String(p.packaging_cost_inr ?? 14));
+        setCalcTargetPrice(saved.targetPrice || String(p.base_price_inr || 119));
+        return;
+      }
+
+      if (p.channel === 'B2B_VADA') {
+        setRecipeRows(MEDU_VADA_RECIPE_ROWS.map((r) => ({ ...r })));
+        setBatchDonutsYield('103'); // 2,065g batter / 20g per vada
+        setExtraPerDonutInr('0.40'); // 13% oil absorption ₹0.312 + heat ₹0.088
+        setCalcWastagePct('5');
+        setCalcPackPcs(String(p.pack_size_pcs || 50));
+        setCalcPkgPerBox(String(p.packaging_cost_inr ?? 5));
+        setCalcTargetPrice(String(p.base_price_inr || 175));
+      } else {
+        const isClassic = String(p.category || '').toLowerCase().includes('classic');
+        setRecipeRows(SCRATCH_DONUT_RECIPE_ROWS.map((r) => ({ ...r })));
+        setBatchDonutsYield('75');
+        setExtraPerDonutInr(isClassic ? '0.85' : '1.82');
+        setCalcWastagePct('5');
+        setCalcPackPcs(String(p.pack_size_pcs || 6));
+        setCalcPkgPerBox(String(p.packaging_cost_inr ?? 14));
+        setCalcTargetPrice(String(p.base_price_inr || (isClassic ? 99 : 119)));
+      }
+    },
+    [savedSkuRecipes]
+  );
+
+  // Select first SKU automatically once overview loads
+  useEffect(() => {
+    if (data && data.products.length > 0 && !selectedCalcProductId) {
+      loadRecipeForProduct(data.products[0]);
+    }
+  }, [data, selectedCalcProductId, loadRecipeForProduct]);
+
   const tomorrowB2BTotalPcs = useMemo(() => {
     if (!data) return 0;
     return data.b2bOrders
@@ -207,7 +278,6 @@ export const AdminDashboardPage: React.FC = () => {
     [tomorrowB2BTotalPcs]
   );
 
-  // Interactive Batch Recipe Table Math
   const updateRecipeRow = (id: string, patch: Partial<RecipeIngredientRow>) => {
     setRecipeRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
@@ -278,12 +348,58 @@ export const AdminDashboardPage: React.FC = () => {
   ]);
 
   const applyRecipeToSkuForm = () => {
-    setSkuChannel('B2C_DONUT');
+    const targetProd = data?.products.find((p) => p.product_id === selectedCalcProductId);
+    if (targetProd) {
+      loadSkuForEdit(targetProd);
+    }
     setSkuPackSize(calcPackPcs);
     setSkuCogs(String(recipeCalc.boxFoodCogs));
     setSkuPkgCost(String(recipeCalc.boxPkgCost));
     setSkuPrice(calcTargetPrice);
     showToast('Calculated Food COGS, Packaging & Price applied to SKU form!', 'success');
+  };
+
+  const handleSaveRecipeAndUpdateSku = async () => {
+    const targetProd = data?.products.find((p) => p.product_id === selectedCalcProductId);
+    if (!targetProd) {
+      applyRecipeToSkuForm();
+      return;
+    }
+
+    const nextRecipes: Record<string, SavedSkuRecipe> = {
+      ...savedSkuRecipes,
+      [targetProd.product_id]: {
+        rows: recipeRows,
+        batchYield: batchDonutsYield,
+        extraPerPc: extraPerDonutInr,
+        wastagePct: calcWastagePct,
+        pkgCost: calcPkgPerBox,
+        targetPrice: calcTargetPrice,
+      },
+    };
+
+    await api.updateSettings({ sku_recipes_json: nextRecipes });
+    setSettingsForm((prev) => ({ ...prev, sku_recipes_json: JSON.stringify(nextRecipes) }));
+
+    await api.upsertProduct({
+      product_id: targetProd.product_id,
+      sku: targetProd.sku,
+      name: targetProd.name,
+      channel: targetProd.channel,
+      category: targetProd.category,
+      pack_size_pcs: Number(calcPackPcs),
+      base_price_inr: Number(calcTargetPrice),
+      cogs_estimate_inr: recipeCalc.boxFoodCogs,
+      packaging_cost_inr: recipeCalc.boxPkgCost,
+      image_key: targetProd.image_key,
+      description: targetProd.description,
+      is_active: targetProd.is_active !== false && String(targetProd.is_active).toUpperCase() !== 'FALSE',
+      is_featured: Boolean(targetProd.is_featured === true || String(targetProd.is_featured).toUpperCase() === 'TRUE'),
+    });
+
+    await refreshBootstrap();
+    await loadOverview();
+    showToast(`Saved actual recipe & updated cost for ${targetProd.name}!`, 'success');
   };
 
   const aggPreview = useMemo(
@@ -426,6 +542,8 @@ export const AdminDashboardPage: React.FC = () => {
   data.vendors.forEach((v) => {
     vendorNameMap[v.vendor_id] = v.business_name;
   });
+
+  const activeCalcProduct = data.products.find((p) => p.product_id === selectedCalcProductId);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -814,20 +932,20 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 3: EVENING B2C, EDITABLE RECIPE CALCULATOR & SKU MANAGER */}
+          {/* TAB 3: EVENING B2C, PER-SKU RECIPE CALCULATOR & SKU MANAGER */}
           {tab === 'b2c' && (
             <div className="space-y-6">
               {isSuperAdmin && (
                 <Card className="border-2 border-[#FDE68A] bg-[#FFFBEB]/45">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <Calculator className="h-5 w-5 text-[#D97706]" />
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <Calculator className="mt-1 h-5 w-5 shrink-0 text-[#D97706]" />
                       <div>
                         <h2 className="text-lg font-bold text-[#2D1614]">
-                          Editable Batch Recipe &amp; Final Cost Calculator
+                          Per-SKU Actual Cost &amp; Recipe Calculator
                         </h2>
                         <p className="text-xs text-[#5C3A35]">
-                          Formula per ingredient: (Qty Used ÷ Pack Size) × Pack Price. Edit any row below to price your boxes accurately.
+                          Select any SKU (or click <strong>Calc</strong> in the catalog below) to calculate and save its exact ingredient &amp; packaging cost.
                         </p>
                       </div>
                     </div>
@@ -835,11 +953,47 @@ export const AdminDashboardPage: React.FC = () => {
                       <Button size="sm" variant="outline" leftIcon={<Plus className="h-3.5 w-3.5" />} onClick={addRecipeRow}>
                         Add Ingredient
                       </Button>
-                      <Button size="sm" variant="amber" onClick={applyRecipeToSkuForm}>
-                        Apply to SKU Form Below
+                      <Button size="sm" variant="outline" onClick={applyRecipeToSkuForm}>
+                        Copy to Form
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="amber"
+                        leftIcon={<Save className="h-3.5 w-3.5" />}
+                        loading={busyAction === 'save-sku-recipe'}
+                        onClick={() => runAction('save-sku-recipe', handleSaveRecipeAndUpdateSku)}
+                      >
+                        Save Recipe &amp; Update SKU Cost
                       </Button>
                     </div>
                   </div>
+
+                  {/* Active SKU Picker */}
+                  {data.products.length > 0 && (
+                    <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#FDE68A] bg-white p-3">
+                      <div className="w-full sm:w-80">
+                        <SelectField
+                          label="Calculating Actual Cost For SKU"
+                          value={selectedCalcProductId}
+                          onChange={(e) => {
+                            const found = data.products.find((p) => p.product_id === e.target.value);
+                            if (found) loadRecipeForProduct(found);
+                          }}
+                          options={data.products.map((p) => ({
+                            value: p.product_id,
+                            label: `${p.name} (${p.sku})`,
+                          }))}
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        {activeCalcProduct && savedSkuRecipes[activeCalcProduct.product_id] ? (
+                          <Badge tone="mint">Saved Custom Recipe Loaded</Badge>
+                        ) : (
+                          <Badge tone="amber">Default Category Recipe Template</Badge>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Interactive Recipe Table */}
                   <div className="mt-4 overflow-x-auto rounded-xl border border-[#EADBC6] bg-white">
@@ -893,7 +1047,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 <input
                                   type="number"
                                   step="1"
-                                  min={1}
+                                  min={0.01}
                                   value={row.packSize}
                                   onChange={(e) => updateRecipeRow(row.id, { packSize: Number(e.target.value) })}
                                   className="num-tabular w-20 rounded-lg border border-[#EADBC6] px-2 py-1 text-xs"
@@ -929,10 +1083,10 @@ export const AdminDashboardPage: React.FC = () => {
                     </table>
                   </div>
 
-                  {/* Clean Aligned Yield, Overhead & Pricing Inputs */}
+                  {/* Yield, Overhead & Pricing Inputs */}
                   <div className="mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-3 xl:grid-cols-6">
                     <InputField
-                      label="Donuts / Batch"
+                      label="Yield / Batch"
                       type="number"
                       min={1}
                       value={batchDonutsYield}
@@ -946,23 +1100,23 @@ export const AdminDashboardPage: React.FC = () => {
                       min={0}
                       value={extraPerDonutInr}
                       onChange={(e) => setExtraPerDonutInr(e.target.value)}
-                      helperText="Oil+Glaze+Power ₹1.82"
+                      helperText="Oil+Glaze+Power"
                     />
                     <InputField label="Wastage %" type="number" step="0.5" value={calcWastagePct} onChange={(e) => setCalcWastagePct(e.target.value)} />
                     <InputField label="Pack Size (Pcs)" type="number" min={1} value={calcPackPcs} onChange={(e) => setCalcPackPcs(e.target.value)} />
                     <InputField label="Pack Cost (₹)" type="number" step="0.5" value={calcPkgPerBox} onChange={(e) => setCalcPkgPerBox(e.target.value)} />
-                    <InputField label="Price (₹)" type="number" step="1" value={calcTargetPrice} onChange={(e) => setCalcTargetPrice(e.target.value)} />
+                    <InputField label="Sell Price (₹)" type="number" step="1" value={calcTargetPrice} onChange={(e) => setCalcTargetPrice(e.target.value)} />
                   </div>
 
                   {/* Deterministic Summary Cards */}
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-xl border border-[#EADBC6] bg-white p-3.5">
-                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Total Batch Dough Cost</p>
+                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Batch Dough / Batter Cost</p>
                       <p className="num-tabular mt-1 text-xl font-extrabold text-[#2D1614]">{formatInr(recipeCalc.totalBatchDoughCost)}</p>
                       <p className="mt-1 text-[11px] text-[#5C3A35]">Dough/pc: {formatInr(recipeCalc.doughPerDonut)} • Food/pc: {formatInr(recipeCalc.unitFoodCogs)}</p>
                     </div>
                     <div className="rounded-xl border border-[#EADBC6] bg-white p-3.5">
-                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Final Box Cost ({calcPackPcs} Pcs)</p>
+                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Actual Pack Cost ({calcPackPcs} Pcs)</p>
                       <p className="num-tabular mt-1 text-xl font-extrabold text-[#D97706]">{formatInr(recipeCalc.finalBoxCost)}</p>
                       <p className="mt-1 text-[11px] text-[#5C3A35]">Food {formatInr(recipeCalc.boxFoodCogs)} + Pack {formatInr(recipeCalc.boxPkgCost)}</p>
                     </div>
@@ -997,13 +1151,13 @@ export const AdminDashboardPage: React.FC = () => {
                 </Card>
               )}
 
-              {/* SKU Catalog & Real Photo Manager */}
+              {/* SKU Catalog & Per-SKU Live Profit Matrix */}
               {isSuperAdmin && (
                 <div className="grid gap-6 xl:grid-cols-12">
-                  <Card className="xl:col-span-5">
+                  <Card className="xl:col-span-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-bold text-[#2D1614]">
-                        {skuId ? 'Edit SKU, Pricing & Photo' : 'Add New Product SKU'}
+                        {skuId ? 'Edit SKU & Price' : 'Add New Product SKU'}
                       </h3>
                       {skuId && (
                         <Button size="sm" variant="ghost" onClick={resetSkuForm}>
@@ -1057,11 +1211,11 @@ export const AdminDashboardPage: React.FC = () => {
                         <InputField label="Pack Cost (₹)" type="number" step="0.01" value={skuPkgCost} onChange={(e) => setSkuPkgCost(e.target.value)} />
                       </div>
                       <InputField
-                        label="Product Photo URL / Repo Path / Preset"
+                        label="Photo URL / Repo Path / Preset"
                         value={skuImageKey}
                         onChange={(e) => setSkuImageKey(e.target.value)}
                         placeholder="./images/chc-belgian.jpg or Drive link"
-                        helperText="Supports ./images/..., https://..., Google Drive links, or box_6_classic."
+                        helperText="Supports ./images/..., https://..., Drive links, or box_6_classic."
                       />
                       <TextareaField label="Description" rows={2} value={skuDesc} onChange={(e) => setSkuDesc(e.target.value)} />
                       <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#5C3A35]">
@@ -1080,49 +1234,80 @@ export const AdminDashboardPage: React.FC = () => {
                     </form>
                   </Card>
 
-                  <Card className="xl:col-span-7">
-                    <h3 className="text-lg font-bold text-[#2D1614]">Storefront SKU Catalog ({data.products.length})</h3>
+                  <Card className="xl:col-span-8">
+                    <h3 className="text-lg font-bold text-[#2D1614]">
+                      Storefront SKU Catalog &amp; Actual Unit Economics ({data.products.length})
+                    </h3>
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className="border-b border-[#EADBC6] text-[#8C6660] uppercase">
-                            <th className="py-2 pr-3">SKU / Name</th>
-                            <th className="py-2 pr-3">Price</th>
-                            <th className="py-2 pr-3">COGS</th>
-                            <th className="py-2 pr-3">Status</th>
-                            <th className="py-2">Edit</th>
+                            <th className="py-2 pr-2.5">SKU / Name</th>
+                            <th className="py-2 pr-2.5">Price</th>
+                            <th className="py-2 pr-2.5">Actual Cost</th>
+                            <th className="py-2 pr-2.5">Profit (Direct / App)</th>
+                            <th className="py-2">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#F6EFE4]">
                           {data.products.map((p) => {
                             const active = p.is_active !== false && String(p.is_active).toUpperCase() !== 'FALSE';
+                            const totalCogs = roundCurrency(Number(p.cogs_estimate_inr || 0) + Number(p.packaging_cost_inr || 0));
+                            const directEcon = calculateB2CChannelEconomics(Number(p.base_price_inr), 0, 0, 0, totalCogs);
+                            const appEcon = calculateB2CChannelEconomics(Number(p.base_price_inr), 0, 28, 0, totalCogs);
+                            const hasSavedRecipe = Boolean(savedSkuRecipes[p.product_id]);
                             const imgStr = String(p.image_key || '');
                             const hasPhotoUrl =
                               imgStr.startsWith('http') || imgStr.startsWith('./') || imgStr.startsWith('/');
+
                             return (
-                              <tr key={p.product_id}>
-                                <td className="py-2.5 pr-3">
+                              <tr key={p.product_id} className={selectedCalcProductId === p.product_id ? 'bg-[#FFF8C9]/45' : undefined}>
+                                <td className="py-2.5 pr-2.5">
                                   <p className="font-bold text-[#2D1614]">{p.name}</p>
                                   <p className="text-[11px] text-[#8C6660]">
-                                    {p.sku} • {hasPhotoUrl ? '📷 Photo linked' : imgStr}
+                                    {p.sku} • {hasPhotoUrl ? '📷 Photo' : imgStr}{' '}
+                                    {hasSavedRecipe && <span className="text-[#059669] font-semibold">• ✓ Recipe</span>}
+                                    {!active && <span className="text-[#DC2626] font-bold"> • HIDDEN</span>}
                                   </p>
                                 </td>
-                                <td className="num-tabular py-2.5 pr-3 font-bold whitespace-nowrap">{formatInr(p.base_price_inr)}</td>
-                                <td className="num-tabular py-2.5 pr-3 whitespace-nowrap">
-                                  {formatInr(Number(p.cogs_estimate_inr || 0) + Number(p.packaging_cost_inr || 0))}
+                                <td className="num-tabular py-2.5 pr-2.5 font-bold whitespace-nowrap">
+                                  {formatInr(p.base_price_inr, false)}
                                 </td>
-                                <td className="py-2.5 pr-3">
-                                  <Badge tone={active ? 'mint' : 'danger'}>{active ? 'ACTIVE' : 'HIDDEN'}</Badge>
+                                <td className="num-tabular py-2.5 pr-2.5 whitespace-nowrap">
+                                  {formatInr(totalCogs)}
+                                </td>
+                                <td className="num-tabular py-2.5 pr-2.5 whitespace-nowrap">
+                                  <span className="font-bold text-[#059669]">
+                                    {formatInr(directEcon.netContribution)} ({directEcon.marginPct}%)
+                                  </span>
+                                  {p.channel === 'B2C_DONUT' && (
+                                    <span className="block text-[11px] text-[#BE1255]">
+                                      App: {formatInr(appEcon.netContribution)} ({appEcon.marginPct}%)
+                                    </span>
+                                  )}
                                 </td>
                                 <td className="py-2.5">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    leftIcon={<Pencil className="h-3 w-3" />}
-                                    onClick={() => loadSkuForEdit(p)}
-                                  >
-                                    Edit
-                                  </Button>
+                                  <div className="flex flex-wrap gap-1">
+                                    <Button
+                                      size="sm"
+                                      variant="amber"
+                                      leftIcon={<Calculator className="h-3 w-3" />}
+                                      onClick={() => {
+                                        loadRecipeForProduct(p);
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                      }}
+                                    >
+                                      Calc
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      leftIcon={<Pencil className="h-3 w-3" />}
+                                      onClick={() => loadSkuForEdit(p)}
+                                    >
+                                      Edit
+                                    </Button>
+                                  </div>
                                 </td>
                               </tr>
                             );
