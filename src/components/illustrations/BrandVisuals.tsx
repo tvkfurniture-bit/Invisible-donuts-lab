@@ -83,17 +83,17 @@ const MiniDonutSvg: React.FC<{
 );
 
 /* ============================================================================
- * 2. HERO CELEBRATION GIFT BOX VISUAL (12 DONUTS)
+ * 2. HERO CELEBRATION GIFT BOX VISUAL
  * ============================================================================ */
 export const HeroCelebrationBoxVisual: React.FC = () => (
   <div className="relative mx-auto w-full max-w-lg select-none">
     <div className="animate-gentle-float relative overflow-hidden rounded-3xl border-2 border-[#EADBC6] bg-[#FFF8C9] p-4 sm:p-6 shadow-box">
       <div className="mb-3 flex items-center justify-between rounded-2xl bg-[#6EE7B7]/45 px-4 py-2 border border-[#34D399]/50">
         <span className="font-display text-xs sm:text-sm font-bold text-[#065F46]">
-          ✨ Fresh Eggless Mini Donut Box • Garia, Kolkata
+          ✨ Fresh Yeast Mini Donut Packs • Garia
         </span>
         <span className="rounded-full bg-[#FF2E7E] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
-          ₹189 Direct
+          From ₹99 • 6 Pcs
         </span>
       </div>
 
@@ -128,13 +128,13 @@ export const HeroCelebrationBoxVisual: React.FC = () => (
       </svg>
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-xl bg-white/95 px-3 py-2 border border-[#FDE68A]">
-          <p className="font-bold text-[#92400E]">☀️ 5:30–9:30 AM</p>
-          <p className="text-[#5C3A35]">B2B Medu Vada Supply</p>
-        </div>
         <div className="rounded-xl bg-white/95 px-3 py-2 border border-[#FFC9E1]">
           <p className="font-bold text-[#BE1255]">🍩 2:00–8:00 PM</p>
-          <p className="text-[#5C3A35]">B2C Mini Donut Boxes</p>
+          <p className="text-[#5C3A35]">Fresh 6-Pc Mini Donuts</p>
+        </div>
+        <div className="rounded-xl bg-white/95 px-3 py-2 border border-[#FDE68A]">
+          <p className="font-bold text-[#92400E]">🛵 Free Delivery</p>
+          <p className="text-[#5C3A35]">Pool ₹350+ in Garia</p>
         </div>
       </div>
     </div>
@@ -168,18 +168,18 @@ function resolveProductImageUrl(imageKey: string): string | null {
 }
 
 const CORE_GLAZES = [
-  { glaze: '#FDE68A', a: '#FFFFFF', b: '#D97706' }, // Classic Sugar Dust
-  { glaze: '#D97706', a: '#FDE68A', b: '#FFFFFF' }, // Cinnamon Crunch
-  { glaze: '#4A2511', a: '#FDE047', b: '#FFFFFF' }, // Choco Bliss
-  { glaze: '#FFFDF5', a: '#4A2511', b: '#D97706' }, // White Choco Dream
-  { glaze: '#78350F', a: '#FDE047', b: '#FB923C' }, // Choco Crunch
-  { glaze: '#FF2E7E', a: '#FFFFFF', b: '#38BDF8' }, // Strawberry Pop
+  { glaze: '#FDE68A', a: '#FFFFFF', b: '#D97706' },
+  { glaze: '#D97706', a: '#FDE68A', b: '#FFFFFF' },
+  { glaze: '#4A2511', a: '#FDE047', b: '#FFFFFF' },
+  { glaze: '#FFFDF5', a: '#4A2511', b: '#D97706' },
+  { glaze: '#78350F', a: '#FDE047', b: '#FB923C' },
+  { glaze: '#FF2E7E', a: '#FFFFFF', b: '#38BDF8' },
 ];
 
 const CHOCO_GLAZES = [
-  { glaze: '#4A2511', a: '#FDE047', b: '#FFFFFF' }, // Choco Bliss
-  { glaze: '#FFFDF5', a: '#4A2511', b: '#D97706' }, // White Choco Dream
-  { glaze: '#78350F', a: '#FDE047', b: '#FB923C' }, // Choco Crunch
+  { glaze: '#4A2511', a: '#FDE047', b: '#FFFFFF' },
+  { glaze: '#FFFDF5', a: '#4A2511', b: '#D97706' },
+  { glaze: '#78350F', a: '#FDE047', b: '#FB923C' },
 ];
 
 export const ProductBoxArtwork: React.FC<{
@@ -257,7 +257,6 @@ export const ProductBoxArtwork: React.FC<{
     );
   }
 
-  // Determine exact piece count (6, 12, or 24)
   const detectedCount =
     packSize === 24 || imageKey.includes('24') || name.includes('24')
       ? 24
@@ -326,44 +325,44 @@ export const ProductBoxArtwork: React.FC<{
 };
 
 /* ============================================================================
- * 4. DUAL-SHIFT 5-ZONE KITCHEN & DRUM A/B WORKFLOW GRAPHIC
+ * 4. ZONED 2BHK KITCHEN WORKFLOW GRAPHIC
  * ============================================================================ */
 export const DualShiftKitchenDiagram: React.FC = () => (
   <div className="grid gap-4 md:grid-cols-3">
     <div className="rounded-2xl border-2 border-[#FDE68A] bg-[#FFFBEB] p-5 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-white">SHIFT 1 • 05:30–09:30 AM</span>
-        <span className="text-lg" aria-hidden="true">🥯</span>
+        <span className="rounded-full bg-[#F59E0B] px-3 py-1 text-xs font-bold text-white">STEP 1 • ROOM 1</span>
+        <span className="text-lg" aria-hidden="true">🥣</span>
       </div>
-      <h4 className="mt-3 text-base font-bold text-[#2D1614]">B2B Medu Vada Engine</h4>
+      <h4 className="mt-3 text-base font-bold text-[#2D1614]">Dough Kneader &amp; Proofing</h4>
       <p className="mt-1.5 text-sm leading-relaxed text-[#5C3A35]">
-        Room 1 grinds Urad Dal (2.065 kg batter/kg dal). OFS-01 fries 180 pcs/hr in <strong>Drum A (Savory Oil)</strong> for 06:15 AM stall drops.
+        Enriched yeast dough is weighed to 1g accuracy, kneaded in our stand dough kneader, proofed, and hand-cut into uniform mini rings.
       </p>
-      <p className="mt-3 text-xs font-bold text-[#92400E]">8:00 PM Cutoff → Auto Prep Sheet</p>
+      <p className="mt-3 text-xs font-bold text-[#92400E]">Clean Separate Prep Room</p>
     </div>
 
     <div className="rounded-2xl border-2 border-[#BAE6FD] bg-[#F0F9FF] p-5 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-[#0284C7] px-3 py-1 text-xs font-bold text-white">GATE • 09:30–11:00 AM</span>
-        <span className="text-lg" aria-hidden="true">🧼</span>
+        <span className="rounded-full bg-[#0284C7] px-3 py-1 text-xs font-bold text-white">STEP 2 • 175–180°C</span>
+        <span className="text-lg" aria-hidden="true">🔥</span>
       </div>
-      <h4 className="mt-3 text-base font-bold text-[#2D1614]">90-Min Sanitation Changeover</h4>
+      <h4 className="mt-3 text-base font-bold text-[#2D1614]">Temp-Controlled Frying</h4>
       <p className="mt-1.5 text-sm leading-relaxed text-[#5C3A35]">
-        Savory Drum A drained &amp; sealed. Hopper hot-washed &amp; sanitized. Sweet <strong>Drum B Oil</strong> loaded with strict zero-odor sign-off.
+        Digital probe thermometer maintains steady frying temperature in a dedicated filtered sweet-oil drum with 12&quot; exhaust extraction.
       </p>
-      <p className="mt-3 text-xs font-bold text-[#0369A1]">Zero Flavor Cross-Contamination</p>
+      <p className="mt-3 text-xs font-bold text-[#0369A1]">Light Golden Puff Every Batch</p>
     </div>
 
     <div className="rounded-2xl border-2 border-[#FFC9E1] bg-[#FFE4F0]/60 p-5 shadow-xs">
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-[#FF2E7E] px-3 py-1 text-xs font-bold text-white">SHIFT 2 • 02:00–08:00 PM</span>
+        <span className="rounded-full bg-[#FF2E7E] px-3 py-1 text-xs font-bold text-white">STEP 3 • 2:00–8:00 PM</span>
         <span className="text-lg" aria-hidden="true">🍩</span>
       </div>
-      <h4 className="mt-3 text-base font-bold text-[#2D1614]">B2C Invisible Donut Lab</h4>
+      <h4 className="mt-3 text-base font-bold text-[#2D1614]">Room 2 Glaze &amp; 6-Pc Pack</h4>
       <p className="mt-1.5 text-sm leading-relaxed text-[#5C3A35]">
-        Eggless mini donuts fried at 180°C, glazed in Room 2 Clean Zone with Morde chocolate &amp; sprinkles in 8 minutes per box.
+        Dipped warm in Morde chocolate, strawberry &amp; salted caramel glazes and packed in standard 6-piece boxes (Phase 2 B2B ready).
       </p>
-      <p className="mt-3 text-xs font-bold text-[#BE1255]">Direct Boxes + Zomato &amp; Swiggy</p>
+      <p className="mt-3 text-xs font-bold text-[#BE1255]">Direct Orders + Zomato &amp; Swiggy</p>
     </div>
   </div>
 );
