@@ -246,7 +246,7 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
               Fresh Mini Donut 6-Piece Packs
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#5C3A35]">
-              Every flavour is packed fresh in our signature <strong>6-piece box</strong> across 3 categories. Pool <strong>{formatInr(deliveryCalc.freeThresholdInr, false)}+</strong> with friends or coworkers for <strong>FREE Garia delivery</strong> (0% app markup).
+              Every flavour is kneaded fresh and packed in our signature <strong>6-piece box</strong> across 3 categories. Pool <strong>{formatInr(deliveryCalc.freeThresholdInr, false)}+</strong> with friends or coworkers for <strong>FREE Garia delivery</strong> (0% app markup).
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {CATEGORY_HIGHLIGHTS.map((cat) => (
@@ -294,7 +294,7 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
             { key: 'CLASSICS' as const, label: '🍩 Classics' },
             { key: 'CHOCOLATE_LAB' as const, label: '🍫 Chocolate Lab' },
             { key: 'SIGNATURE_LAB' as const, label: '🍓 Signature Lab' },
-            { key: 'B2B_VADA' as const, label: '☀️ Morning Medu Vada (B2B)' },
+            { key: 'B2B_VADA' as const, label: '☀️ Phase 2 Medu Vada (B2B)' },
           ].map((tab) => (
             <button
               key={tab.key}
@@ -441,7 +441,6 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
               </Badge>
             </div>
 
-            {/* Viral Group-Buy Free-Delivery Progress Bar */}
             {fulfillmentType === 'LOCAL_DELIVERY' && cartSubtotal > 0 && (
               <div className="mt-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3 text-xs">
                 <div className="flex items-center justify-between font-bold">
@@ -569,7 +568,6 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
                   ]}
                 />
 
-                {/* Subtotal, Delivery Fee & Final Total */}
                 <div className="space-y-1.5 border-t border-[#EADBC6] pt-3 text-xs">
                   <div className="flex items-center justify-between text-[#5C3A35]">
                     <span>Items Subtotal</span>
@@ -650,8 +648,8 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
               </div>
               <p className="pt-2">
                 {detailProduct.channel === 'B2B_VADA'
-                  ? '• Portion: 20g raw batter | Fried at 175°C in Dedicated Drum A | 06:15–07:15 AM Thermal Drop.'
-                  : '• Standardized 6-Piece Pack • 100% Eggless • Fried at 180°C in Sweet Drum B • Packed on greaseproof liner in Room 2.'}
+                  ? '• Phase 2 B2B Spec: 20g raw batter | Fried at 175°C in Dedicated Drum A | 06:15–07:15 AM Thermal Drop.'
+                  : '• Standardized 6-Piece Pack • Freshly Kneaded Yeast Dough (contains dairy & eggs) • Fried at 175–180°C in Sweet Oil Drum • Packed on butter-paper liner in Room 2.'}
               </p>
             </div>
             <div className="flex justify-end gap-2">
@@ -713,7 +711,6 @@ export const MenuAndCatalogPage: React.FC<{ onNavigate: (path: RoutePath) => voi
             </p>
           </div>
 
-          {/* 1-Tap Viral WhatsApp Post-Order Share */}
           {postOrderViralWhatsApp && (
             <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 space-y-2">
               <div className="flex items-center justify-between">
