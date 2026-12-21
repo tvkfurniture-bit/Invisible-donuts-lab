@@ -16,17 +16,17 @@ import {
 } from '../../components/ui/CommonUI';
 
 /* ============================================================================
- * HOW IT WORKS — 5-ZONE 2BHK FACILITY & DUAL-SHIFT WORKFLOW
+ * HOW IT WORKS — ZONED 2BHK FACILITY & PRODUCTION WORKFLOW
  * ============================================================================ */
 export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({
   onNavigate,
 }) => {
   const zones = [
-    { zone: 'Room 1: Raw Prep Zone', desc: 'Dedicated Urad Dal 4-hour soaking, 750W heavy grinding, and dry ingredient shelving. Zero sweet ingredients stored here.' },
-    { zone: 'Kitchen / Balcony: Hot Frying Zone', desc: 'Automated OFS-01 machine (180 pcs/hr) on a dedicated 16A line with 12-inch oil-vapor exhaust and separate Oil Drums A (Savory) & B (Sweet).' },
-    { zone: 'Room 2: Clean Pack Zone', desc: 'Glaze double-boiler station, wire cooling racks, Morde chocolate & sprinkle assembly, and tamper-sealed 350 GSM / kraft box packing.' },
-    { zone: 'Hall: Dispatch & Admin Zone', desc: '1g precision weighing scale, box staging counter, morning thermal carrier dispatch, and rider handoff.' },
-    { zone: 'Washroom: Deep Sanitation', desc: 'Dedicated basin for degreasing OFS-01 hoppers, strainers, and food-grade buckets during the 90-minute midday changeover.' },
+    { zone: 'Room 1: Dough Kneading & Proofing Zone', desc: 'Dedicated stand dough kneader, 1g precision weighing scale for yeast & bread improver, ring-cutting board, and covered proofing trays.' },
+    { zone: 'Kitchen / Balcony: Hot Frying Zone', desc: '12-inch exhaust fan, wide heavy-bottom frying pan with digital oil probe thermometer (175–180°C), and filtered sweet-oil storage drum.' },
+    { zone: 'Room 2: Clean Glaze & 6-Pc Pack Zone', desc: 'Double-boiler chocolate melting pots, wire cooling racks, Morde chocolate & toppings station, and tamper-sealed 6-piece kraft box packing.' },
+    { zone: 'Hall: Dispatch & Admin Zone', desc: 'Order staging counter for Boalia/Garia pickups, local delivery rider handoffs, and Zomato/Swiggy dispatch.' },
+    { zone: 'Washroom: Deep Sanitation', desc: 'Dedicated basin for degreasing kneading bowls, strainers, cutters, and trays with food-grade sanitizer.' },
   ];
 
   return (
@@ -34,10 +34,10 @@ export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }>
       <div className="max-w-3xl">
         <Badge tone="sprinkle">Operational Architecture</Badge>
         <h1 className="mt-2 text-3xl font-bold text-[#2D1614] sm:text-4xl">
-          How Our Dual-Shift 5-Zone Kitchen Works
+          How Our Zoned 2BHK Micro-Kitchen Works
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#5C3A35]">
-          {BRAND_CONFIG.name} operates from a dedicated 2BHK production unit in {BRAND_CONFIG.location}. Spatial zoning and timed oil-drum isolation ensure high output without flavour cross-contamination.
+          {BRAND_CONFIG.name} operates from a dedicated 2BHK production unit in {BRAND_CONFIG.location}. Spatial zoning separates dough kneading, high-heat frying, and clean chocolate glazing—ready for Phase 2 morning B2B expansion.
         </p>
       </div>
 
@@ -58,11 +58,11 @@ export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }>
       <div className="flex flex-wrap gap-4 rounded-3xl border border-[#FFC9E1] bg-[#FFE4F0]/50 p-6 sm:p-8 items-center justify-between">
         <div>
           <h3 className="text-xl font-bold text-[#2D1614]">Ready to Taste or Partner?</h3>
-          <p className="mt-1 text-sm text-[#5C3A35]">Order fresh afternoon mini donuts or apply as a morning breakfast stall partner.</p>
+          <p className="mt-1 text-sm text-[#5C3A35]">Order fresh 6-piece mini donut packs or register interest for Phase 2 morning B2B supply.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="primary" onClick={() => onNavigate('/menu')}>Explore Mini Donuts</Button>
-          <Button variant="amber" onClick={() => onNavigate('/b2b-supply')}>Apply for B2B Supply</Button>
+          <Button variant="amber" onClick={() => onNavigate('/b2b-supply')}>Phase 2 B2B Supply</Button>
         </div>
       </div>
     </div>
@@ -78,23 +78,23 @@ export const AboutPage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
       <Badge tone="berry">Our Story &amp; Mission</Badge>
       <h1 className="text-3xl font-bold text-[#2D1614] sm:text-4xl">
-        Asset-Efficient Micro-Food Manufacturing in Garia, Kolkata
+        Lean Micro-Bakery Manufacturing in Garia, Kolkata
       </h1>
       <p className="text-base leading-relaxed text-[#5C3A35]">
-        <strong>{settings.business_name}</strong> was founded to prove that a lean, disciplined food production unit can generate predictable daily cash flow without heavy commercial real-estate overhead. By pairing morning B2B Medu Vada manufacturing for local Kolkata breakfast vendors with our afternoon consumer brand of freshly glazed eggless mini donuts, the same automated kitchen works twice as hard every day.
+        <strong>{settings.business_name}</strong> was founded to build a disciplined, capital-efficient local food brand without heavy commercial real-estate overhead. Starting lean in Phase 1 with hand-cut, yeast-raised mini donuts packed in standardized 6-piece boxes, our Boalia 2BHK kitchen is engineered to expand cleanly into morning B2B manufacturing in Phase 2.
       </p>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Card className="bg-[#FFFBEB] border-[#FDE68A]">
-          <h2 className="text-lg font-bold text-[#92400E]">Morning Shift: B2B Reliability</h2>
+        <Card className="bg-[#FFE4F0]/50 border-[#FFC9E1]">
+          <h2 className="text-lg font-bold text-[#BE1255]">Phase 1 Launch: Craft Mini Donuts</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-            Roadside stall owners spend hours soaking and grinding batter before dawn. We deliver standardized 20g Medu Vadas between 6:15 AM and 7:15 AM so local vendors save labour and serve consistent quality.
+            Fresh batches of enriched yeast dough are kneaded, proofed, hand-cut, fried at controlled oil temperatures, and glazed warm in Room 2 across Classics, Chocolate Lab, and Signature Lab 6-piece packs.
           </p>
         </Card>
-        <Card className="bg-[#FFE4F0]/50 border-[#FFC9E1]">
-          <h2 className="text-lg font-bold text-[#BE1255]">Afternoon Shift: Sweet Craft</h2>
+        <Card className="bg-[#FFFBEB] border-[#FDE68A]">
+          <h2 className="text-lg font-bold text-[#92400E]">Phase 2 Scale: Morning B2B Supply</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-            After a strict 90-minute washdown and sweet oil switch, our Room 2 glazing station turns out vibrant, gift-ready 6, 12, and 24-piece mini donut boxes for Garia families, parties, and delivery apps.
+            Once afternoon consumer demand stabilizes, our morning shift infrastructure is built to supply standardized Medu Vadas to neighbouring Garia breakfast stalls on recurring daily schedules.
           </p>
         </Card>
       </div>
@@ -148,7 +148,7 @@ export const ContactPage: React.FC = () => {
           <Badge tone="mint">Direct Support &amp; Party Catering</Badge>
           <h1 className="text-3xl font-bold text-[#2D1614]">Contact {settings.business_name}</h1>
           <p className="text-sm leading-relaxed text-[#5C3A35]">
-            Planning a birthday mini-donut tower, office box order, or morning Medu Vada trial batch in Garia? Send us a message or connect directly on WhatsApp.
+            Planning a birthday celebration, office 6-pack drop, or bulk order in Garia? Send us a message or connect directly on WhatsApp.
           </p>
 
           <Card>
@@ -198,7 +198,7 @@ export const ContactPage: React.FC = () => {
                     onChange={(e) => setTopic(e.target.value)}
                     options={[
                       { value: 'GENERAL', label: 'General Question' },
-                      { value: 'CATERING', label: 'Party / Office Donut Boxes' },
+                      { value: 'CATERING', label: 'Party / Office Donut Packs' },
                       { value: 'B2B_INQUIRY', label: 'Morning Medu Vada B2B Supply' },
                       { value: 'ORDER_ISSUE', label: 'Order Support' },
                     ]}
@@ -210,7 +210,7 @@ export const ContactPage: React.FC = () => {
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us your box count, event date, or stall location..."
+                  placeholder="Tell us your pack count, event date, or question..."
                 />
                 <Button type="submit" loading={sending} leftIcon={<Send className="h-4 w-4" />}>
                   Submit Inquiry
@@ -229,9 +229,9 @@ export const ContactPage: React.FC = () => {
  * ============================================================================ */
 export const FaqsPage: React.FC = () => {
   const items = [
-    { q: 'Where are you located?', a: 'Our production kitchen operates in Boalia, Garia, Kolkata, serving hyperlocal B2C orders and nearby morning breakfast stalls.' },
-    { q: 'Are your mini donuts eggless?', a: 'Yes, 100% eggless commercial bakery premix glazed fresh with compound chocolate and sprinkles.' },
-    { q: 'What is the B2B Medu Vada cutoff time?', a: 'Approved B2B vendors can adjust next morning’s quantity up until 8:00 PM IST inside their Vendor Portal. At 8:05 PM IST, the kitchen batch sheet locks automatically.' },
+    { q: 'Where are you located?', a: 'Our production kitchen operates in Boalia, Garia, Kolkata, serving hyperlocal B2C orders across Garia, Balia, Mahamayatala, and Naktala.' },
+    { q: 'What ingredients are used in your mini donuts?', a: 'Our mini donuts are kneaded fresh from enriched yeast dough (containing refined wheat flour, butter, milk powder, sugar, and eggs), fried at 175–180°C, and glazed warm.' },
+    { q: 'How can I get FREE Garia delivery?', a: 'Direct website orders of ₹350 or more automatically unlock FREE hyperlocal delivery in Garia—pool 3–4 packs with friends or family!' },
     { q: 'How do direct UPI payments work?', a: 'To keep prices fair with 0% payment-gateway or aggregator fees, you can pay directly via UPI and submit your UTR reference for verification inside your portal.' },
   ];
   return (
@@ -260,7 +260,7 @@ export const PrivacyPolicyPage: React.FC = () => (
     </div>
     <h1 className="text-3xl font-bold text-[#2D1614]">Privacy Policy</h1>
     <p>
-      <strong>Invisible Donut Lab</strong> collects only the information necessary to fulfill B2B Medu Vada supply agreements, process direct mini donut pre-orders, verify UPI UTR references, and send transactional order notifications.
+      <strong>Invisible Donut Lab</strong> collects only the information necessary to process direct mini donut pre-orders, manage B2B supply inquiries, verify UPI UTR references, and send transactional order notifications.
     </p>
     <p>
       Account credentials are protected using salted cryptographic password hashes. Session tokens are stored only in your browser’s temporary <code>sessionStorage</code> and expire automatically. We do not sell customer data or run third-party advertising trackers.
@@ -275,10 +275,10 @@ export const TermsPage: React.FC = () => (
   <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 space-y-5 text-sm leading-relaxed text-[#5C3A35]">
     <h1 className="text-3xl font-bold text-[#2D1614]">Terms &amp; Conditions</h1>
     <p>
-      <strong>B2B Morning Supply:</strong> Minimum standing order is {BRAND_CONFIG.b2bMinDailyQty} pieces per active day. Next-morning quantity overrides must be submitted before 8:00 PM IST. Unless explicitly granted credit by Admin, deliveries are settled on Cash or verified UPI upon morning handoff.
+      <strong>B2C Direct Pre-Orders:</strong> Fresh mini donut 6-piece packs are prepared to order during the 2:00 PM – 8:00 PM IST shift. Hyperlocal delivery orders below the free-delivery threshold carry the configured local rider fee. Orders requiring UPI verification enter production once payment reference or confirmation is verified by the kitchen team.
     </p>
     <p>
-      <strong>B2C Direct Pre-Orders:</strong> Fresh mini donut boxes are prepared to order during the 2:00 PM – 8:00 PM IST shift. Orders requiring UPI verification enter production once payment reference or confirmation is verified by the kitchen team.
+      <strong>B2B Morning Supply (Phase 2):</strong> Minimum standing order is {BRAND_CONFIG.b2bMinDailyQty} pieces per active day. Next-morning quantity overrides must be submitted before 8:00 PM IST. Unless explicitly granted credit by Admin, deliveries are settled on Cash or verified UPI upon morning handoff.
     </p>
   </div>
 );
