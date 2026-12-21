@@ -23,11 +23,11 @@ export const BRAND_CONFIG = {
   name: 'Invisible Donut Lab',
   shortName: 'IDL',
   location: 'Boalia, Garia, Kolkata, West Bengal',
-  facilityModel: '5-Zone 2BHK Dual-Shift Micro-Kitchen',
-  shift1Label: 'Morning B2B Medu Vada (5:30 AM – 9:30 AM)',
-  middayQaLabel: 'Sanitation & Drum A/B Changeover (9:30 AM – 2:00 PM)',
-  shift2Label: 'Afternoon/Evening B2C Mini Donuts (2:00 PM – 8:00 PM)',
-  ofs01CapacityPerHour: 180,
+  facilityModel: '5-Zone 2BHK Micro-Bakery (Phase 1 Manual Yeast Donuts)',
+  shift1Label: 'Phase 2 Expansion: Morning B2B Medu Vada (5:30 AM – 9:30 AM)',
+  middayQaLabel: 'Sanitation & Filtered Sweet Oil QA Gate',
+  shift2Label: 'Phase 1 Primary Shift: Mini Donuts (2:00 PM – 8:00 PM)',
+  ofs01CapacityPerHour: 180, // Retained for optional Phase 2 B2B throughput estimates
   capitalCapInr: 40000,
   b2bMinDailyQty: 50,
   b2bDefaultCutoffHourIst: 20, // 8:00 PM IST
@@ -36,7 +36,7 @@ export const BRAND_CONFIG = {
     meduVadaWholesaleDefaultInr: 3.5,
     meduVadaBatterGramsPerPc: 20,
     meduVadaWetBatterKgPerKgDal: 2.065,
-    miniDonutUnitCogsInr: 3.93,
+    miniDonutUnitCogsInr: 3.91,
     box12PackagingInr: 21.0,
     box12TotalCogsInr: 68.16,
     box12DirectRetailInr: 189.0,
@@ -68,16 +68,20 @@ export const CONFIGURABLE_SOCIAL_LINKS = [
   { key: 'gbp', label: 'Google Business Profile', url: '' },
 ];
 
+/**
+ * 7-Day Manual Yeast Donut Launch Playbook + Optional Phase 2 B2B Gate.
+ * Retains exact Settings keys for backward compatibility with existing Sheets data.
+ */
 export const PRELAUNCH_STAGE_LABELS: Array<{ key: string; title: string; detail: string }> = [
-  { key: 'stage0_b2b_pitch_3_vendors', title: 'Phase 0: B2B Pitch Gate (₹220)', detail: 'Secure ≥3 stalls (≥150 vadas/day @ ₹3.50 COD) before buying OFS-01.' },
-  { key: 'stage1_2bhk_5zone_clean', title: 'Phase 1: 2BHK Deep Clean & 5 Zones', detail: 'Degrease & isolate Room 1 Prep, Kitchen Fry, Room 2 Pack, Hall Dispatch, Washroom.' },
-  { key: 'stage2_16a_socket_exhaust', title: 'Phase 2: 16A Socket & 12" Exhaust', detail: 'Verify dedicated 16A circuit (2,000W OFS-01) and window oil-vapor exhaust fan.' },
-  { key: 'stage3_wholesale_procurement', title: 'Phase 3: Procurement Under ₹40,000', detail: 'OFS-01, SS utensils, Dual Oil Drums A & B, Posta dal & Sealdah boxes.' },
-  { key: 'stage4_fssai_basic_reg', title: 'Phase 4: FSSAI Basic & Safety Kit', detail: 'FoSCoS Basic Registration (₹100/yr) + 2kg ABC fire extinguisher mounted.' },
-  { key: 'stage5_ofs01_boil_test', title: 'Phase 5: OFS-01 Leveling & Boil Test', detail: 'Bubble-level oil vat and run 15-min water+vinegar degrease cycle.' },
-  { key: 'stage6_batter_90min_changeover', title: 'Phase 6: Batter & 90-Min Changeover', detail: 'Calibrate 175°C Vada, 90-min Drum A→B zero-odor washdown, 180°C Donut.' },
-  { key: 'stage7_shift1_b2b_pilot', title: 'Phase 7: Shift 1 B2B Pilot Drop', detail: '06:15 AM thermal carrier delivery & spot COD/UPI collection.' },
-  { key: 'stage8_shift2_gbp_launch', title: 'Phase 8: Shift 2 GBP & Direct Launch', detail: 'Publish Garia GBP & WhatsApp 0%-commission celebration box ordering.' },
+  { key: 'stage0_b2b_pitch_3_vendors', title: 'Day 1: 2BHK Clean & 5-Zone Prep', detail: 'Sanitize Room 1 (Dough/Proofing), Kitchen (Frying), Room 2 (Glaze/Pack) & Hall.' },
+  { key: 'stage1_2bhk_5zone_clean', title: 'Day 2: 12" Exhaust & Pest Mesh', detail: 'Mount kitchen window exhaust fan & install velcro insect mesh on all vents.' },
+  { key: 'stage2_16a_socket_exhaust', title: 'Day 3: FSSAI Basic & Safety Kit', detail: 'Apply FoSCoS Basic Reg (₹100/yr) & mount 2kg ABC dry powder extinguisher.' },
+  { key: 'stage3_wholesale_procurement', title: 'Day 4: Kneader & Stock (~₹22.2k)', detail: 'Procure Stand Dough Kneader, probe thermometer, cutters, 6-pc boxes & Posta stock.' },
+  { key: 'stage4_fssai_basic_reg', title: 'Day 5: Scratch Batch & Cost Lock', detail: 'Knead 1 batch, fry at 175–180°C, count exact yield & save Per-SKU Cost in Admin.' },
+  { key: 'stage5_ofs01_boil_test', title: 'Day 6: Shoot & Link Real Photos', detail: 'Photograph all 9 glazed 6-pc packs & link via ./images/ or Drive in SKU Manager.' },
+  { key: 'stage6_batter_90min_changeover', title: 'Day 7: Sync Google Business Profile', detail: 'Add website URL, 2:00–8:00 PM hours & ₹99/₹119 6-pc menu on your live GBP listing.' },
+  { key: 'stage7_shift1_b2b_pilot', title: 'Launch: Direct & Free-Delivery Drop', detail: 'Broadcast ₹350+ Free Garia Delivery group-buy offer on WhatsApp & GBP.' },
+  { key: 'stage8_shift2_gbp_launch', title: 'Phase 2 (Optional): Morning B2B', detail: 'Activate morning Medu Vada B2B stalls once afternoon donut cash flow is stable.' },
 ];
 
 /**
@@ -109,7 +113,7 @@ export function formatInr(amount: number, showDecimals = true): string {
 }
 
 /**
- * Deterministic B2B Morning Batter & Machine Throughput Calculator
+ * Deterministic B2B Morning Batter & Machine Throughput Calculator (Phase 2 B2B)
  */
 export function calculateBatterRequirements(totalVadas: number) {
   const pcs = Math.max(0, Math.floor(Number(totalVadas) || 0));
