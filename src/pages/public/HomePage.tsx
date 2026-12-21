@@ -11,7 +11,7 @@ import {
   Sparkles,
   Store,
 } from 'lucide-react';
-import { BRAND_CONFIG, buildWhatsAppUrl, formatInr } from '../../config/appConfig';
+import { buildWhatsAppUrl, formatInr } from '../../config/appConfig';
 import { useAuth } from '../../context/AuthContext';
 import { RoutePath } from '../../types';
 import {
@@ -23,20 +23,20 @@ import { Badge, Button, Card } from '../../components/ui/CommonUI';
 
 const HOME_FAQS = [
   {
-    q: 'Are Invisible Donut Lab mini donuts 100% eggless?',
-    a: 'Yes. Every mini donut batch uses commercial 100% eggless cake donut premix fried fresh at 180°C and hand-glazed with Morde dark, milk, white, and fruit-tinted glazes.',
+    q: 'How are Invisible Donut Lab mini donuts made?',
+    a: 'Every batch is kneaded fresh in our Boalia, Garia kitchen using enriched yeast-raised dough (made with flour, butter, milk powder, sugar, and eggs), hand-cut, fried to a pillowy golden puff, and glazed warm in standardized 6-piece packs.',
   },
   {
     q: 'Why does direct website or WhatsApp ordering cost less than food apps?',
-    a: 'Delivery aggregators charge ~28% commission plus GST. Ordering direct for Garia pickup or local delivery skips third-party platform fees—passing fresh-batch pricing directly to you.',
+    a: 'Delivery aggregators charge ~28% commission plus GST. Ordering direct for Garia pickup or local delivery skips third-party platform fees—and pooling ₹350+ unlocks free Garia delivery.',
   },
   {
-    q: 'How do you keep morning savoury Medu Vada flavours away from sweet Mini Donuts?',
-    a: 'Our Boalia, Garia 2BHK unit isolates Raw Dal Prep (Room 1) from Sweet Glazing & Packaging (Room 2), and runs a strict 90-minute midday washdown switching from Drum A (Savory Oil) to Drum B (Sweet Oil).',
+    q: 'How do you maintain kitchen hygiene and clean glazing separation?',
+    a: 'Our Boalia, Garia 2BHK unit isolates Raw Dough Kneading & Proofing (Room 1) from Hot Frying (Kitchen with exhaust & temperature control) and Clean Glazing & 6-Pc Packing (Room 2).',
   },
   {
-    q: 'What is the minimum order for morning B2B Medu Vada vendors?',
-    a: 'Morning B2B supply starts at 50 standardized 20g pieces per day (₹3.50/pc wholesale target), delivered between 6:15 AM and 7:15 AM on COD or verified UPI.',
+    q: 'Can I order 12 or 24 mini donuts for birthdays or office treats?',
+    a: 'Yes! All flavours ship in our standardized 6-piece box—simply add 2 packs (12 pcs) or 4 packs (24 pcs) in the Menu & Box Builder and add your custom gift message.',
   },
 ];
 
@@ -47,7 +47,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
   const featuredProducts = products.filter((p) => p.is_featured).slice(0, 3);
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsapp_number,
-    'Hi Invisible Donut Lab! I want to order a fresh Mini Donut Box from your Garia kitchen.'
+    'Hi Invisible Donut Lab! I want to order a fresh 6-piece Mini Donut Box from your Garia kitchen.'
   );
 
   return (
@@ -58,19 +58,18 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
           <div className="lg:col-span-6">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#FFC9E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#BE1255] shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-[#FF2E7E]" />
-              Freshly Glazed in Boalia, Garia • 100% Eggless
+              Freshly Kneaded &amp; Glazed in Boalia, Garia
             </div>
 
             <h1 className="font-display mt-5 text-4xl font-bold leading-[1.12] text-[#2D1614] sm:text-5xl">
-              Mini Donut Gift Boxes &amp;{' '}
-              <span className="text-[#FF2E7E]">Dual-Shift Kitchen</span> Precision.
+              Fresh Yeast Mini Donut Packs &amp;{' '}
+              <span className="text-[#FF2E7E]">Artisan Kitchen</span> Precision.
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5C3A35] sm:text-lg">
-              By morning (5:30–9:30 AM), we power local Kolkata breakfast stalls with standardized{' '}
-              <strong>Medu Vadas</strong>. By afternoon (2:00–8:00 PM), we glaze warm, colourful{' '}
-              <strong>Mini Donut Assortment &amp; Celebration Boxes</strong> under{' '}
-              <strong>{settings.business_name}</strong>.
+              Hand-cut, pillowy yeast-raised mini donuts glazed fresh every afternoon (2:00–8:00 PM) under{' '}
+              <strong>{settings.business_name}</strong> in standardized 6-piece packs across{' '}
+              <strong>Classics, Chocolate Lab &amp; Signature Lab</strong>—built on a lean 2BHK kitchen designed for Phase 2 morning B2B expansion.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -79,7 +78,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                 variant="primary"
                 onClick={() => onNavigate('/menu')}
               >
-                <span>Build Your Donut Box</span>
+                <span>Order 6-Pc Donut Packs</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
               <Button
@@ -88,7 +87,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                 leftIcon={<Store className="h-4 w-4 text-[#D97706]" />}
                 onClick={() => onNavigate('/b2b-supply')}
               >
-                B2B Vada Supply
+                Phase 2 B2B Supply
               </Button>
             </div>
 
@@ -138,23 +137,23 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
           {[
             {
               icon: <ShieldCheck className="h-5 w-5 text-[#059669]" />,
-              title: '5-Zone 2BHK Isolation',
-              desc: 'Separate rooms for raw dal prep vs. sweet chocolate glazing & packing.',
+              title: 'Zoned 2BHK Hygiene',
+              desc: 'Dedicated rooms for dough kneading/proofing vs. clean glazing & packing.',
             },
             {
               icon: <Clock className="h-5 w-5 text-[#0284C7]" />,
-              title: '90-Min Drum A/B Gate',
-              desc: 'Dedicated savory oil & sweet oil drums with daily zero-odor checks.',
+              title: 'Temp-Controlled Frying',
+              desc: 'Precision oil thermometer & filtered sweet-oil drum for light golden puffs.',
             },
             {
               icon: <Gift className="h-5 w-5 text-[#FF2E7E]" />,
-              title: '8-Min Fresh Box Turn',
-              desc: 'Fried at 180°C on OFS-01, Morde-glazed, & packed on butter-paper liners.',
+              title: 'Standard 6-Piece Packs',
+              desc: 'Packed fresh on butter-paper liners; pool ₹350+ for free Garia delivery.',
             },
             {
               icon: <CheckCircle2 className="h-5 w-5 text-[#D97706]" />,
-              title: 'B2B 8:00 PM Cutoff',
-              desc: 'Automated standing orders & deterministic morning dispatch sheets.',
+              title: '0% Direct App Markup',
+              desc: 'Order directly via web or WhatsApp with zero third-party commissions.',
             },
           ].map((pillar) => (
             <div key={pillar.title} className="flex items-start gap-3 rounded-2xl bg-[#FFFDF9] p-4 border border-[#F6EFE4]">
@@ -170,20 +169,20 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
         </div>
       </section>
 
-      {/* 3. FEATURED BOXES & B2B OFFERINGS */}
+      {/* 3. FEATURED BOXES & OFFERINGS */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Badge tone="berry">Menu &amp; Supply Highlights</Badge>
+            <Badge tone="berry">Menu Highlights</Badge>
             <h2 className="mt-2 text-3xl font-bold text-[#2D1614]">
-              Made Fresh Every Shift in Garia
+              Hand-Crafted Fresh in Garia
             </h2>
             <p className="mt-1 text-sm text-[#5C3A35]">
-              Pick a colourful mini donut gift box for celebrations or partner for morning Medu Vada drops.
+              Pick from Classics, Chocolate Lab, and Signature Lab 6-piece packs—mix freely for parties.
             </p>
           </div>
           <Button variant="outline" onClick={() => onNavigate('/menu')}>
-            View Full Menu &amp; Box Builder
+            View Full Menu &amp; Order
           </Button>
         </div>
 
@@ -191,10 +190,14 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
           {featuredProducts.map((prod) => (
             <Card key={prod.product_id} className="flex flex-col justify-between transition hover:-translate-y-0.5">
               <div>
-                <ProductBoxArtwork imageKey={prod.image_key} name={prod.name} />
+                <ProductBoxArtwork
+                  imageKey={prod.image_key}
+                  name={prod.name}
+                  packSize={prod.pack_size_pcs}
+                />
                 <div className="mt-4 flex items-center justify-between gap-2">
                   <Badge tone={prod.channel === 'B2B_VADA' ? 'amber' : 'mint'}>
-                    {prod.channel === 'B2B_VADA' ? 'Morning B2B' : 'Evening B2C'}
+                    {prod.channel === 'B2B_VADA' ? 'Phase 2 B2B' : prod.category}
                   </Badge>
                   <span className="num-tabular text-lg font-extrabold text-[#FF2E7E]">
                     {formatInr(prod.base_price_inr, false)}
@@ -221,7 +224,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                     onNavigate(prod.channel === 'B2B_VADA' ? '/b2b-supply' : '/menu')
                   }
                 >
-                  {prod.channel === 'B2B_VADA' ? 'Explore B2B Vendor Program' : 'Customize & Pre-Order'}
+                  {prod.channel === 'B2B_VADA' ? 'Explore B2B Vendor Program' : 'Order 6-Pc Pack'}
                 </Button>
               </div>
             </Card>
@@ -229,16 +232,16 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
         </div>
       </section>
 
-      {/* 4. DUAL-SHIFT KITCHEN ARCHITECTURE */}
+      {/* 4. LEAN KITCHEN ARCHITECTURE */}
       <section className="border-y border-[#EADBC6] bg-[#FFF8C9]/35 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <Badge tone="sprinkle">Shared Asset Efficiency</Badge>
+            <Badge tone="sprinkle">Lean Kitchen Roadmap</Badge>
             <h2 className="mt-2 text-3xl font-bold text-[#2D1614]">
-              One Automated Kitchen. Two Non-Competing Revenue Shifts.
+              Phase 1 Manual Craft Today. Dual-Shift Scale Tomorrow.
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-              Our OFS-01 automated frying line ({BRAND_CONFIG.ofs01CapacityPerHour} pcs/hr) runs two dedicated schedules separated by a mandatory 90-minute sanitation and dual-oil changeover gate.
+              We launch lean with kneaded, hand-cut yeast mini donuts in our zoned Garia kitchen (2:00–8:00 PM IST), while keeping our morning B2B Medu Vada infrastructure ready for Phase 2 capacity expansion.
             </p>
           </div>
           <div className="mt-8">
@@ -247,22 +250,22 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
         </div>
       </section>
 
-      {/* 5. HONEST PLACEHOLDER FEEDBACK SECTION (NO FABRICATED TESTIMONIALS) */}
+      {/* 5. HONEST PLACEHOLDER FEEDBACK SECTION */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-dashed border-[#D8C09E] bg-[#FFFDF9] p-6 sm:p-10 text-center">
           <Badge tone="neutral">Verified Feedback Policy</Badge>
           <h2 className="mt-3 text-2xl font-bold text-[#2D1614]">
-            Customer &amp; Breakfast Vendor Reviews — Publishing Soon
+            Customer Reviews — Publishing Soon
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-[#5C3A35]">
-            Invisible Donut Lab never publishes invented testimonials or synthetic ratings. Verified reviews from Garia breakfast stall partners and direct mini-donut box buyers will appear here once completed deliveries are logged in our system.
+            Invisible Donut Lab never publishes invented testimonials or synthetic ratings. Verified reviews from Garia mini-donut box buyers will appear here once completed deliveries are logged in our system.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button variant="outline" onClick={() => onNavigate('/contact')}>
-              Request a Morning B2B Sample Run
+              Book Party / Office Packs
             </Button>
             <Button variant="primary" onClick={() => onNavigate('/menu')}>
-              Pre-Order Your First Box
+              Pre-Order Your First 6-Pc Pack
             </Button>
           </div>
         </div>
