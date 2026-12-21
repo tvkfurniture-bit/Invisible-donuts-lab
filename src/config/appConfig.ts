@@ -15,7 +15,7 @@ export function isBackendConfigured(): boolean {
   return (
     Boolean(GAS_WEBAPP_URL) &&
     GAS_WEBAPP_URL.startsWith('https://script.google.com/') &&
-    !GAS_WEBAPP_URL.includes('REPLACE_WITH_YOUR_DEPLOYMENT_ID')
+    !GAS_WEBAPP_URL.includes('https://script.google.com/macros/s/AKfycbxi_lPLyys3NX9A9OZk6YkWUZLn2M2fml5VxY2iXN8Y0ANFADYVV8g6139GTtwzJkJn/exec')
   );
 }
 
