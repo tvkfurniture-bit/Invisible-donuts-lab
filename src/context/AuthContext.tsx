@@ -16,7 +16,7 @@ import {
 
 /**
  * Non-transactional launch catalog template shown ONLY when the GAS backend URL
- * is not yet connected, matching the exact GBP-aligned 6-piece box lineup.
+ * is not yet connected, matching the GBP-aligned 6-piece box lineup.
  */
 const LAUNCH_CATALOG_TEMPLATE: Product[] = [
   {
@@ -27,7 +27,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Classics',
     pack_size_pcs: 6,
     description:
-      'Six freshly fried eggless mini donuts finished with smooth signature vanilla glaze. Simple, light, and packed in a 6-pc box.',
+      'Six freshly kneaded, hand-cut yeast-raised mini donuts finished with smooth signature vanilla glaze in a 6-pc box.',
     flavors: ['Vanilla Glaze'],
     base_price_inr: 99,
     image_key: 'box_6_classic',
@@ -41,7 +41,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Classics',
     pack_size_pcs: 6,
     description:
-      'Six warm eggless mini donuts coated with fragrant cinnamon sugar for a comforting, lightly crisp finish.',
+      'Six warm yeast-raised mini donuts tumbled in fragrant cinnamon sugar for a soft, comforting finish.',
     flavors: ['Cinnamon Sugar'],
     base_price_inr: 99,
     image_key: 'box_6_classic',
@@ -55,7 +55,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Classics',
     pack_size_pcs: 6,
     description:
-      'Six soft mini donuts delicately dusted with fine powdered sugar for a classic sweet treat.',
+      'Six pillowy hand-cut mini donuts delicately dusted with fine powdered sugar for a classic sweet treat.',
     flavors: ['Powdered Sugar'],
     base_price_inr: 99,
     image_key: 'box_6_classic',
@@ -69,7 +69,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Chocolate Lab',
     pack_size_pcs: 6,
     description:
-      'Six soft eggless mini donuts coated in rich, smooth Belgian-style compound chocolate glaze.',
+      'Six soft yeast-raised mini donuts coated in rich, silky Belgian-style compound chocolate glaze.',
     flavors: ['Belgian Chocolate'],
     base_price_inr: 119,
     image_key: 'box_6_classic',
@@ -83,7 +83,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Chocolate Lab',
     pack_size_pcs: 6,
     description:
-      'Six rich dark-chocolate glazed mini donuts with a deeper cocoa profile and silky finish.',
+      'Six dark-chocolate glazed mini donuts with a deeper cocoa profile and glossy finish.',
     flavors: ['Dark Chocolate'],
     base_price_inr: 119,
     image_key: 'box_6_classic',
@@ -97,7 +97,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Chocolate Lab',
     pack_size_pcs: 6,
     description:
-      'Six chocolate-glazed mini donuts topped with colourful crunchy sprinkles for an extra-fun bite.',
+      'Six chocolate-glazed yeast mini donuts topped with colourful crunchy sprinkles for an extra-fun bite.',
     flavors: ['Chocolate Sprinkle'],
     base_price_inr: 119,
     image_key: 'box_6_classic',
@@ -111,7 +111,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Signature Lab',
     pack_size_pcs: 6,
     description:
-      'Six soft eggless mini donuts dipped in smooth pink strawberry glaze for bright, fruity sweetness.',
+      'Six soft hand-cut mini donuts dipped in smooth pink strawberry glaze for bright, fruity sweetness.',
     flavors: ['Strawberry Dreamsicle'],
     base_price_inr: 119,
     image_key: 'box_6_classic',
@@ -125,7 +125,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'Signature Lab',
     pack_size_pcs: 6,
     description:
-      'Six glazed mini donuts topped with crunchy chocolate cookie crumble for a creamy, satisfying crunch.',
+      'Six glazed yeast mini donuts topped with crunchy chocolate cookie crumble for a creamy, satisfying crunch.',
     flavors: ['Cookies & Cream'],
     base_price_inr: 119,
     image_key: 'box_6_classic',
@@ -153,7 +153,7 @@ const LAUNCH_CATALOG_TEMPLATE: Product[] = [
     category: 'B2B Morning Supply',
     pack_size_pcs: 50,
     description:
-      'Standardized 20g crisp-outside mini Medu Vadas delivered hot between 6:15 AM – 7:15 AM in Garia/Boalia.',
+      'Phase 2 Expansion SKU: Standardized 20g crisp-outside mini Medu Vadas delivered hot between 6:15 AM – 7:15 AM in Garia/Boalia.',
     flavors: ['Classic Urad Dal & Pepper', 'Ginger & Curry Leaf'],
     base_price_inr: 175,
     image_key: 'b2b_vada_pack',
