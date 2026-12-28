@@ -28,7 +28,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
   const navItems: Array<{ label: string; path: RoutePath }> = [
     { label: 'Home', path: '/' },
     { label: 'Mini Donuts', path: '/menu' },
-    { label: 'B2B Vada Supply', path: '/b2b-supply' },
+    { label: 'B2B Supply', path: '/b2b-supply' },
     { label: 'How It Works', path: '/how-it-works' },
     { label: 'Contact', path: '/contact' },
   ];
@@ -63,7 +63,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
     if (key === 'whatsapp') {
       return buildWhatsAppUrl(
         settings.whatsapp_number,
-        'Hi Invisible Donut Lab! I would like to know about today’s mini donut boxes / B2B supply.'
+        'Hi Invisible Donuts Lab! I would like to know about today’s mini donut boxes / B2B supply.'
       );
     }
     if (key === 'gbp' && settings.gbp_url) return settings.gbp_url;
@@ -100,7 +100,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
                 {settings.business_name || BRAND_CONFIG.name}
               </span>
               <span className="block text-[11px] font-semibold tracking-wide text-[#FF2E7E]">
-                GARIA, KOLKATA • DUAL-SHIFT KITCHEN
+                GARIA, KOLKATA • FRESH DONUT KITCHEN
               </span>
             </div>
           </button>
@@ -242,7 +242,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
               </div>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-[#EADBC6]/90">
-              Asset-efficient dual-shift micro-food manufacturing: standardized morning Medu Vada B2B supply (5:30–9:30 AM) &amp; freshly glazed eggless mini donuts (2:00–8:00 PM).
+              Freshly kneaded and glazed mini donut boxes (B2C) &amp; individually packaged stamped donuts for tea stalls, railway counters, and canteens (B2B). Hand-crafted daily in Boalia, Garia, Kolkata.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {CONFIGURABLE_SOCIAL_LINKS.map((soc) => {
@@ -273,8 +273,8 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
             <ul className="mt-3 space-y-2 text-sm">
               <li><button type="button" onClick={() => handleNav('/')} className="hover:text-[#FFC9E1] cursor-pointer">Home</button></li>
               <li><button type="button" onClick={() => handleNav('/menu')} className="hover:text-[#FFC9E1] cursor-pointer">Mini Donut Boxes</button></li>
-              <li><button type="button" onClick={() => handleNav('/b2b-supply')} className="hover:text-[#FFC9E1] cursor-pointer">B2B Breakfast Vendors</button></li>
-              <li><button type="button" onClick={() => handleNav('/how-it-works')} className="hover:text-[#FFC9E1] cursor-pointer">Dual-Shift Kitchen</button></li>
+              <li><button type="button" onClick={() => handleNav('/b2b-supply')} className="hover:text-[#FFC9E1] cursor-pointer">B2B Supply</button></li>
+              <li><button type="button" onClick={() => handleNav('/how-it-works')} className="hover:text-[#FFC9E1] cursor-pointer">How Our Kitchen Works</button></li>
               <li><button type="button" onClick={() => handleNav('/about')} className="hover:text-[#FFC9E1] cursor-pointer">About Us</button></li>
             </ul>
           </div>
@@ -291,12 +291,11 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Shift Timings &amp; Legal</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Timings &amp; Legal</h4>
             <ul className="mt-3 space-y-2 text-xs text-[#EADBC6]">
-              <li><strong className="text-white">Shift 1 (B2B Vada):</strong> 5:30 AM – 9:30 AM IST</li>
-              <li><strong className="text-white">Sanitation Gate:</strong> 9:30 AM – 2:00 PM IST</li>
-              <li><strong className="text-white">Shift 2 (B2C Donuts):</strong> 2:00 PM – 8:00 PM IST</li>
-              <li><strong className="text-white">B2B Order Cutoff:</strong> 8:00 PM IST Daily</li>
+              <li><strong className="text-white">Afternoon B2C Batch:</strong> 2:00 PM – 8:00 PM IST</li>
+              <li><strong className="text-white">Morning B2B Drops:</strong> 6:30 AM – 9:30 AM IST</li>
+              <li><strong className="text-white">B2B Order Cutoff:</strong> 8:00 PM IST Prior Evening</li>
             </ul>
             <div className="mt-4 flex gap-4 text-xs">
               <button type="button" onClick={() => handleNav('/privacy-policy')} className="underline hover:text-[#FFC9E1] cursor-pointer">
@@ -310,7 +309,7 @@ export const Layout: React.FC<LayoutProps> = ({ currentPath, onNavigate, childre
         </div>
 
         <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#EADBC6]/75">
-          © {new Date().getFullYear()} {settings.business_name || BRAND_CONFIG.name} • Boalia, Garia, Kolkata. Built on zero-cost Google infrastructure.
+          © {new Date().getFullYear()} {settings.business_name || BRAND_CONFIG.name} • Boalia, Garia, Kolkata.
         </div>
       </footer>
     </div>
