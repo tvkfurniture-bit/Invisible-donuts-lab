@@ -8,7 +8,6 @@ function getStaticEnv(getter: () => string | undefined): string {
   }
 }
 
-// Direct static property access is required so Vite replaces it at build time
 export const GAS_WEBAPP_URL = getStaticEnv(() => import.meta.env.VITE_GAS_WEBAPP_URL);
 
 export function isBackendConfigured(): boolean {
@@ -20,22 +19,22 @@ export function isBackendConfigured(): boolean {
 }
 
 export const BRAND_CONFIG = {
-  name: 'Invisible Donut Lab',
+  name: 'Invisible Donuts Lab',
   shortName: 'IDL',
   location: 'Boalia, Garia, Kolkata, West Bengal',
-  facilityModel: '5-Zone 2BHK Micro-Bakery (Fresh Yeast Donuts)',
-  shift1Label: 'Morning B2B Supply (Tea Stalls, Stations & Canteens)',
+  facilityModel: 'Zoned Kitchen (Fresh Yeast Mini Donuts & B2B Supply)',
+  shift1Label: 'Morning B2B Wholesale Donut Drops (6:30 AM – 9:30 AM)',
   middayQaLabel: 'Sanitation & Filtered Sweet Oil QA Gate',
-  shift2Label: 'Afternoon/Evening B2C 6-Pc Mini Donuts (2:00 PM – 8:00 PM)',
+  shift2Label: 'Afternoon/Evening B2C 6-Pc Donut Packs (2:00 PM – 8:00 PM)',
   ofs01CapacityPerHour: 180,
   capitalCapInr: 40000,
-  b2bMinDailyQty: 50,
+  b2bMinDailyQty: 12, // 12-piece mixed starter crate for tea stalls & canteens
   b2bDefaultCutoffHourIst: 20, // 8:00 PM IST
   auditedUnitEconomics: {
-    meduVadaCogsInr: 2.41,
-    meduVadaWholesaleDefaultInr: 3.5,
-    meduVadaBatterGramsPerPc: 20,
-    meduVadaWetBatterKgPerKgDal: 2.065,
+    meduVadaCogsInr: 6.38,
+    meduVadaWholesaleDefaultInr: 14.5, // Default single-piece B2B wholesale rate (₹20 MRP)
+    meduVadaBatterGramsPerPc: 40,
+    meduVadaWetBatterKgPerKgDal: 1.74,
     miniDonutUnitCogsInr: 3.91,
     box12PackagingInr: 21.0,
     box12TotalCogsInr: 68.16,
@@ -120,8 +119,8 @@ export function calculateBatterRequirements(totalVadas: number) {
 
 export function calculateB2BVendorEconomics(
   dailyQty: number,
-  wholesalePriceInr = 3.5,
-  vendorRetailPricePerPcInr = 5.0
+  wholesalePriceInr = 14.5,
+  vendorRetailPricePerPcInr = 20.0
 ) {
   const qty = Math.max(0, Math.floor(Number(dailyQty) || 0));
   const dailyWholesaleCost = roundCurrency(qty * wholesalePriceInr);
