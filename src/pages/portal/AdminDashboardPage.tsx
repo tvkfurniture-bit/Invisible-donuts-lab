@@ -32,7 +32,6 @@ import {
   BRAND_CONFIG,
   buildWhatsAppUrl,
   calculateB2CChannelEconomics,
-  calculateBatterRequirements,
   formatInr,
   getIstDateString,
   PRELAUNCH_STAGE_LABELS,
@@ -100,12 +99,16 @@ const SCRATCH_DONUT_RECIPE_ROWS: RecipeIngredientRow[] = [
   { id: 'ing-salt', name: 'Salt', qtyUsed: 8, unit: 'g', packSize: 1000, packPriceInr: 28 },
 ];
 
-const MEDU_VADA_RECIPE_ROWS: RecipeIngredientRow[] = [
-  { id: 'vada-dal', name: 'Whole Urad Dal (Dhuli)', qtyUsed: 1000, unit: 'g', packSize: 1000, packPriceInr: 150 },
-  { id: 'vada-rice', name: 'Rice Flour / Rava', qtyUsed: 100, unit: 'g', packSize: 1000, packPriceInr: 42 },
-  { id: 'vada-chili', name: 'Green Chilies', qtyUsed: 40, unit: 'g', packSize: 1000, packPriceInr: 80 },
-  { id: 'vada-ginger', name: 'Fresh Ginger', qtyUsed: 25, unit: 'g', packSize: 1000, packPriceInr: 120 },
-  { id: 'vada-spice', name: 'Pepper, Curry Leaf, Hing & Salt', qtyUsed: 1, unit: 'batch', packSize: 1, packPriceInr: 8 },
+const ADDICTIVE_B2B_DONUT_RECIPE_ROWS: RecipeIngredientRow[] = [
+  { id: 'b2b-flour', name: 'Maida (High Gluten)', qtyUsed: 1150, unit: 'g', packSize: 1000, packPriceInr: 45 },
+  { id: 'b2b-egg', name: 'Fresh Eggs', qtyUsed: 4, unit: 'pcs', packSize: 1, packPriceInr: 8 },
+  { id: 'b2b-fat', name: 'Butter / Bakery Fat Blend', qtyUsed: 120, unit: 'g', packSize: 1000, packPriceInr: 400 },
+  { id: 'b2b-milk', name: 'Milk Powder', qtyUsed: 60, unit: 'g', packSize: 1000, packPriceInr: 550 },
+  { id: 'b2b-sugar', name: 'Sugar (Granulated)', qtyUsed: 160, unit: 'g', packSize: 1000, packPriceInr: 60 },
+  { id: 'b2b-yeast', name: 'Instant Dry Yeast', qtyUsed: 12, unit: 'g', packSize: 150, packPriceInr: 85 },
+  { id: 'b2b-imp', name: 'Bread Improver', qtyUsed: 4.5, unit: 'g', packSize: 500, packPriceInr: 350 },
+  { id: 'b2b-van', name: 'Vanilla Essence & Nutmeg', qtyUsed: 1, unit: 'batch', packSize: 1, packPriceInr: 3.5 },
+  { id: 'b2b-salt', name: 'Fine Salt', qtyUsed: 10, unit: 'g', packSize: 1000, packPriceInr: 28 },
 ];
 
 export const AdminDashboardPage: React.FC = () => {
@@ -118,9 +121,12 @@ export const AdminDashboardPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
+  // Editable B2B Vendor Rate Overrides
+  const [vendorRateInputs, setVendorRateInputs] = useState<Record<string, string>>({});
+
   // Aggregator Batch Logger State
   const [aggChannel, setAggChannel] = useState<'ZOMATO' | 'SWIGGY' | 'DIRECT_WEB'>('ZOMATO');
-  const [aggGross, setAggGross] = useState('119');
+  const [aggGross, setAggGross] = useState('189');
   const [aggDiscount, setAggDiscount] = useState('0');
   const [aggCommPct, setAggCommPct] = useState('28');
   const [aggGst, setAggGst] = useState('0');
@@ -136,7 +142,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [calcPackPcs, setCalcPackPcs] = useState('6');
   const [calcWastagePct, setCalcWastagePct] = useState('5');
   const [calcPkgPerBox, setCalcPkgPerBox] = useState('14');
-  const [calcTargetPrice, setCalcTargetPrice] = useState('119');
+  const [calcTargetPrice, setCalcTargetPrice] = useState('169');
   const [calcCommPct, setCalcCommPct] = useState('28');
 
   // SKU Catalog Editor State
@@ -145,7 +151,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [skuName, setSkuName] = useState('');
   const [skuChannel, setSkuChannel] = useState<'B2C_DONUT' | 'B2B_VADA'>('B2C_DONUT');
   const [skuPackSize, setSkuPackSize] = useState('6');
-  const [skuPrice, setSkuPrice] = useState('119');
+  const [skuPrice, setSkuPrice] = useState('169');
   const [skuCogs, setSkuCogs] = useState('23.58');
   const [skuPkgCost, setSkuPkgCost] = useState('14');
   const [skuImageKey, setSkuImageKey] = useState('box_6_classic');
@@ -155,11 +161,11 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Production / QA Form State
   const [batchDate, setBatchDate] = useState(() => getIstDateString(0));
-  const [batchShift, setBatchShift] = useState<'MORNING_B2B' | 'MIDDAY_QA' | 'EVENING_B2C'>('MORNING_B2B');
-  const [plannedUnits, setPlannedUnits] = useState('150');
-  const [actualUnits, setActualUnits] = useState('150');
+  const [batchShift, setBatchShift] = useState<'MORNING_B2B' | 'MIDDAY_QA' | 'EVENING_B2C'>('EVENING_B2C');
+  const [plannedUnits, setPlannedUnits] = useState('60');
+  const [actualUnits, setActualUnits] = useState('60');
   const [wastageUnits, setWastageUnits] = useState('0');
-  const [batterKg, setBatterKg] = useState('3.0');
+  const [batterKg, setBatterKg] = useState('1.4');
   const [sanitationOk, setSanitationOk] = useState(true);
   const [oilChangeOk, setOilChangeOk] = useState(true);
   const [batchNotes, setBatchNotes] = useState('');
@@ -233,18 +239,18 @@ export const AdminDashboardPage: React.FC = () => {
         setCalcWastagePct(saved.wastagePct || '5');
         setCalcPackPcs(String(p.pack_size_pcs || 6));
         setCalcPkgPerBox(saved.pkgCost || String(p.packaging_cost_inr ?? 14));
-        setCalcTargetPrice(saved.targetPrice || String(p.base_price_inr || 119));
+        setCalcTargetPrice(saved.targetPrice || String(p.base_price_inr || 169));
         return;
       }
 
       if (p.channel === 'B2B_VADA') {
-        setRecipeRows(MEDU_VADA_RECIPE_ROWS.map((r) => ({ ...r })));
-        setBatchDonutsYield('103'); // 2,065g batter / 20g per vada
-        setExtraPerDonutInr('0.40'); // 13% oil absorption ₹0.312 + heat ₹0.088
+        setRecipeRows(ADDICTIVE_B2B_DONUT_RECIPE_ROWS.map((r) => ({ ...r })));
+        setBatchDonutsYield('50'); // 50 pcs @ 40g dough cut
+        setExtraPerDonutInr('1.85'); // Oil + glaze/sugar + fuel
         setCalcWastagePct('5');
-        setCalcPackPcs(String(p.pack_size_pcs || 50));
-        setCalcPkgPerBox(String(p.packaging_cost_inr ?? 5));
-        setCalcTargetPrice(String(p.base_price_inr || 175));
+        setCalcPackPcs(String(p.pack_size_pcs || 1));
+        setCalcPkgPerBox(String(p.packaging_cost_inr ?? 0.65));
+        setCalcTargetPrice(String(p.base_price_inr || 14.5));
       } else {
         const isClassic = String(p.category || '').toLowerCase().includes('classic');
         setRecipeRows(SCRATCH_DONUT_RECIPE_ROWS.map((r) => ({ ...r })));
@@ -253,13 +259,12 @@ export const AdminDashboardPage: React.FC = () => {
         setCalcWastagePct('5');
         setCalcPackPcs(String(p.pack_size_pcs || 6));
         setCalcPkgPerBox(String(p.packaging_cost_inr ?? 14));
-        setCalcTargetPrice(String(p.base_price_inr || (isClassic ? 99 : 119)));
+        setCalcTargetPrice(String(p.base_price_inr || (isClassic ? 139 : 169)));
       }
     },
     [savedSkuRecipes]
   );
 
-  // Select first SKU automatically once overview loads
   useEffect(() => {
     if (data && data.products.length > 0 && !selectedCalcProductId) {
       loadRecipeForProduct(data.products[0]);
@@ -273,10 +278,15 @@ export const AdminDashboardPage: React.FC = () => {
       .reduce((sum, o) => sum + Number(o.quantity_pcs || 0), 0);
   }, [data, tomorrowDate]);
 
-  const batterPlan = useMemo(
-    () => calculateBatterRequirements(tomorrowB2BTotalPcs),
-    [tomorrowB2BTotalPcs]
-  );
+  // B2B Dough & Kneader Prep Math (50 pcs per 2kg batch @ 40g cut, 1.15kg Maida, 4 eggs)
+  const b2bDoughPlan = useMemo(() => {
+    const pcs = Math.max(0, tomorrowB2BTotalPcs);
+    const totalDoughKg = roundCurrency((pcs * 40) / 1000);
+    const maidaKg = roundCurrency((pcs / 50) * 1.15);
+    const eggsNeeded = Math.ceil((pcs / 50) * 4);
+    const kneaderBatches = roundCurrency(pcs / 50);
+    return { pcs, totalDoughKg, maidaKg, eggsNeeded, kneaderBatches };
+  }, [tomorrowB2BTotalPcs]);
 
   const updateRecipeRow = (id: string, patch: Partial<RecipeIngredientRow>) => {
     setRecipeRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -454,7 +464,7 @@ export const AdminDashboardPage: React.FC = () => {
     setSkuName('');
     setSkuChannel('B2C_DONUT');
     setSkuPackSize('6');
-    setSkuPrice('119');
+    setSkuPrice('169');
     setSkuCogs('23.58');
     setSkuPkgCost('14');
     setSkuImageKey('box_6_classic');
@@ -529,9 +539,9 @@ export const AdminDashboardPage: React.FC = () => {
 
   const tabs: Array<{ id: AdminTab; label: string; badge?: number; icon: React.ReactNode }> = [
     { id: 'overview', label: 'Overview & Playbook', icon: <Activity className="h-4 w-4" /> },
-    { id: 'b2b', label: 'Morning B2B Vada', icon: <Store className="h-4 w-4" /> },
+    { id: 'b2b', label: 'B2B Wholesale', icon: <Store className="h-4 w-4" /> },
     { id: 'b2c', label: 'Evening B2C & Pricing', icon: <Sparkles className="h-4 w-4" /> },
-    { id: 'production', label: 'Shifts & Drum QA', icon: <ClipboardCheck className="h-4 w-4" /> },
+    { id: 'production', label: 'Batches & Hygiene QA', icon: <ClipboardCheck className="h-4 w-4" /> },
     { id: 'inventory', label: 'Inventory', badge: data.kpis.low_stock_count || undefined, icon: <Boxes className="h-4 w-4" /> },
     { id: 'ledger', label: 'Ledger & UTRs', icon: <IndianRupee className="h-4 w-4" /> },
     { id: 'growth', label: 'Viral Growth & CRM', badge: data.kpis.open_tickets || undefined, icon: <TrendingUp className="h-4 w-4" /> },
@@ -552,10 +562,10 @@ export const AdminDashboardPage: React.FC = () => {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="cocoa">{user?.role} COMMAND CENTRE</Badge>
-            <Badge tone="mint">Boalia, Garia • 2BHK Dual-Shift</Badge>
+            <Badge tone="mint">Boalia, Garia • B2C + B2B Donut Kitchen</Badge>
           </div>
           <h1 className="mt-1.5 text-2xl font-bold text-[#2D1614]">
-            Invisible Donut Lab — Kitchen OS
+            Invisible Donuts Lab — Kitchen OS
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -578,7 +588,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Layout: Sticky Left Side Control Panel + Flexible Content Column */}
+      {/* Main Layout */}
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
         <aside className="no-print w-full lg:w-64 lg:shrink-0 lg:sticky lg:top-24">
           <div className="rounded-2xl border border-[#EADBC6] bg-white p-3 shadow-box">
@@ -625,14 +635,14 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
-                  label="Shift 1 B2B Revenue"
+                  label="B2B Wholesale Revenue"
                   value={formatInr(data.kpis.morning_revenue_inr)}
-                  sublabel={`${data.kpis.active_vendors} active breakfast stall(s)`}
+                  sublabel={`${data.kpis.active_vendors} active B2B partner(s)`}
                   accent="amber"
                   icon={<Store className="h-5 w-5" />}
                 />
                 <StatCard
-                  label="Shift 2 B2C Net Payout"
+                  label="B2C 6-Pc Net Payout"
                   value={formatInr(data.kpis.evening_net_revenue_inr)}
                   sublabel={`${data.b2cOrders.length} total B2C order(s)`}
                   accent="berry"
@@ -671,10 +681,10 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-lg font-bold text-[#2D1614]">
-                      10-Day Facility Setup &amp; Pre-Investment Stage Gates (₹40k Cap)
+                      Launch Setup &amp; Capital Gate Playbook (₹40k Cap)
                     </h2>
                     <p className="text-xs text-[#5C3A35]">
-                      Track Phase 0 B2B pitch validation before deploying Phase 2 OFS-01 machinery capital.
+                      Track facility hygiene, kneader setup, real product photos, and B2B/B2C milestones.
                     </p>
                   </div>
                   <Badge tone="amber">
@@ -711,15 +721,15 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: MORNING B2B */}
+          {/* TAB 2: B2B WHOLESALE DONUT SUPPLY */}
           {tab === 'b2b' && (
             <div className="space-y-6">
               <Card className="print-full border-[#FDE68A] bg-[#FFFBEB]">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <Badge tone="amber">Tomorrow Prep Sheet ({tomorrowDate} IST)</Badge>
+                    <Badge tone="amber">Tomorrow B2B Prep Sheet ({tomorrowDate} IST)</Badge>
                     <h2 className="mt-1 text-xl font-bold text-[#2D1614]">
-                      Morning Batter &amp; OFS-01 Engineering Plan
+                      B2B Donut Dough &amp; Kneader Prep Plan
                     </h2>
                   </div>
                   {isSuperAdmin && (
@@ -733,7 +743,7 @@ export const AdminDashboardPage: React.FC = () => {
                             { target_date: tomorrowDate }
                           );
                           showToast(
-                            `Generated ${res.createdCount} morning order(s) totaling ${res.totalPieces} Medu Vadas.`,
+                            `Generated ${res.createdCount} B2B order(s) totaling ${res.totalPieces} donuts.`,
                             'success'
                           );
                           await loadOverview();
@@ -747,36 +757,41 @@ export const AdminDashboardPage: React.FC = () => {
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-4">
                   <div className="rounded-xl bg-white p-3 border border-[#FDE68A]">
-                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Scheduled Vadas</p>
-                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">{batterPlan.pcs} pcs</p>
+                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Scheduled Donuts</p>
+                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">{b2bDoughPlan.pcs} pcs</p>
                   </div>
                   <div className="rounded-xl bg-white p-3 border border-[#FDE68A]">
-                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Dry Dal to Soak</p>
-                    <p className="num-tabular text-xl font-extrabold text-[#D97706]">{batterPlan.dryUradDalKg} kg</p>
+                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Total Dough (40g/pc)</p>
+                    <p className="num-tabular text-xl font-extrabold text-[#D97706]">{b2bDoughPlan.totalDoughKg} kg</p>
                   </div>
                   <div className="rounded-xl bg-white p-3 border border-[#FDE68A]">
-                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Wet Batter Target</p>
-                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">{batterPlan.rawBatterKg} kg</p>
+                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Maida Flour Needed</p>
+                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">{b2bDoughPlan.maidaKg} kg</p>
                   </div>
                   <div className="rounded-xl bg-white p-3 border border-[#FDE68A]">
-                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">OFS-01 Run Time</p>
-                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">{batterPlan.ofsHours} hrs</p>
+                    <p className="text-[11px] font-bold text-[#8C6660] uppercase">Eggs / Kneader Batches</p>
+                    <p className="num-tabular text-xl font-extrabold text-[#2D1614]">
+                      {b2bDoughPlan.eggsNeeded} pcs ({b2bDoughPlan.kneaderBatches}x)
+                    </p>
                   </div>
                 </div>
               </Card>
 
               <Card>
-                <h3 className="text-lg font-bold text-[#2D1614]">B2B Vendor Partners &amp; Applications</h3>
+                <h3 className="text-lg font-bold text-[#2D1614]">B2B Counter Partners &amp; Applications</h3>
+                <p className="mt-1 text-xs text-[#5C3A35]">
+                  Set or edit a stall&apos;s wholesale rate (e.g. ₹14.50/pc) right below before approving.
+                </p>
                 {data.vendors.length === 0 ? (
-                  <p className="mt-3 text-sm text-[#5C3A35]">No B2B vendor applications recorded yet.</p>
+                  <p className="mt-3 text-sm text-[#5C3A35]">No B2B partner applications recorded yet.</p>
                 ) : (
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-[#EADBC6] text-[#8C6660] uppercase">
-                          <th className="py-2 pr-3">Stall / Owner</th>
+                          <th className="py-2 pr-3">Counter / Owner</th>
                           <th className="py-2 pr-3">Location</th>
-                          <th className="py-2 pr-3">Rate</th>
+                          <th className="py-2 pr-3">Wholesale Rate (₹)</th>
                           <th className="py-2 pr-3">Mon–Sun Avg</th>
                           <th className="py-2 pr-3">Status</th>
                           {isSuperAdmin && <th className="py-2">Actions</th>}
@@ -794,6 +809,7 @@ export const AdminDashboardPage: React.FC = () => {
                               Number(v.standing_sun)) /
                               7
                           );
+                          const editedRate = vendorRateInputs[v.vendor_id] ?? String(v.unit_price_inr);
                           return (
                             <tr key={v.vendor_id}>
                               <td className="py-2.5 pr-3">
@@ -801,46 +817,84 @@ export const AdminDashboardPage: React.FC = () => {
                                 <p className="text-[#8C6660]">{v.owner_name} • {v.owner_phone}</p>
                               </td>
                               <td className="py-2.5 pr-3">{v.stall_location}</td>
-                              <td className="num-tabular py-2.5 pr-3 font-bold">{formatInr(v.unit_price_inr)}</td>
+                              <td className="py-2.5 pr-3">
+                                {isSuperAdmin ? (
+                                  <input
+                                    type="number"
+                                    step="0.25"
+                                    min={1}
+                                    value={editedRate}
+                                    onChange={(e) =>
+                                      setVendorRateInputs((prev) => ({ ...prev, [v.vendor_id]: e.target.value }))
+                                    }
+                                    className="num-tabular w-20 rounded-lg border border-[#D8C09E] px-2 py-1 text-xs font-bold"
+                                  />
+                                ) : (
+                                  <span className="num-tabular font-bold">{formatInr(v.unit_price_inr)}</span>
+                                )}
+                              </td>
                               <td className="num-tabular py-2.5 pr-3">{avg} pcs/day</td>
                               <td className="py-2.5 pr-3"><StatusBadge status={v.approval_status} /></td>
                               {isSuperAdmin && (
                                 <td className="py-2.5">
                                   <div className="flex flex-wrap gap-1.5">
-                                    {v.approval_status !== 'APPROVED' && (
+                                    {v.approval_status !== 'APPROVED' ? (
                                       <Button
                                         size="sm"
                                         variant="mint"
                                         onClick={() =>
                                           runAction(`app-${v.vendor_id}`, async () => {
+                                            const rateNum = Number(editedRate || v.unit_price_inr);
                                             const ok = await confirmAction({
-                                              title: 'Approve B2B Vendor',
-                                              message: `Approve ${v.business_name} for daily morning Medu Vada supply at ${formatInr(v.unit_price_inr)}/pc?`,
+                                              title: 'Approve B2B Partner',
+                                              message: `Approve ${v.business_name} for B2B Donut supply at ${formatInr(rateNum)}/pc?`,
                                             });
                                             if (!ok) return;
-                                            await api.reviewVendor({ vendor_id: v.vendor_id, approval_status: 'APPROVED' });
-                                            showToast('Vendor approved!', 'success');
+                                            await api.reviewVendor({
+                                              vendor_id: v.vendor_id,
+                                              approval_status: 'APPROVED',
+                                              unit_price_inr: rateNum,
+                                            });
+                                            showToast('Partner approved!', 'success');
                                             await loadOverview();
                                           })
                                         }
                                       >
                                         Approve
                                       </Button>
-                                    )}
-                                    {v.approval_status === 'APPROVED' && (
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                          runAction(`pause-${v.vendor_id}`, async () => {
-                                            await api.reviewVendor({ vendor_id: v.vendor_id, approval_status: 'PAUSED' });
-                                            showToast('Vendor paused.', 'info');
-                                            await loadOverview();
-                                          })
-                                        }
-                                      >
-                                        Pause
-                                      </Button>
+                                    ) : (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            runAction(`rate-${v.vendor_id}`, async () => {
+                                              await api.reviewVendor({
+                                                vendor_id: v.vendor_id,
+                                                approval_status: 'APPROVED',
+                                                unit_price_inr: Number(editedRate || v.unit_price_inr),
+                                              });
+                                              showToast('Wholesale rate updated!', 'success');
+                                              await loadOverview();
+                                            })
+                                          }
+                                        >
+                                          Save Rate
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            runAction(`pause-${v.vendor_id}`, async () => {
+                                              await api.reviewVendor({ vendor_id: v.vendor_id, approval_status: 'PAUSED' });
+                                              showToast('Partner paused.', 'info');
+                                              await loadOverview();
+                                            })
+                                          }
+                                        >
+                                          Pause
+                                        </Button>
+                                      </>
                                     )}
                                   </div>
                                 </td>
@@ -855,16 +909,16 @@ export const AdminDashboardPage: React.FC = () => {
               </Card>
 
               <Card>
-                <h3 className="text-lg font-bold text-[#2D1614]">Morning B2B Orders &amp; Spot COD Dispatch</h3>
+                <h3 className="text-lg font-bold text-[#2D1614]">B2B Wholesale Orders &amp; Spot COD Dispatch</h3>
                 {data.b2bOrders.length === 0 ? (
-                  <p className="mt-3 text-sm text-[#5C3A35]">No B2B morning orders generated yet.</p>
+                  <p className="mt-3 text-sm text-[#5C3A35]">No B2B orders generated yet.</p>
                 ) : (
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-[#EADBC6] text-[#8C6660] uppercase">
                           <th className="py-2 pr-3">Date</th>
-                          <th className="py-2 pr-3">Vendor</th>
+                          <th className="py-2 pr-3">Partner Counter</th>
                           <th className="py-2 pr-3">Qty</th>
                           <th className="py-2 pr-3">Total</th>
                           <th className="py-2 pr-3">Status</th>
@@ -945,7 +999,7 @@ export const AdminDashboardPage: React.FC = () => {
                           Per-SKU Actual Cost &amp; Recipe Calculator
                         </h2>
                         <p className="text-xs text-[#5C3A35]">
-                          Select any SKU (or click <strong>Calc</strong> in the catalog below) to calculate and save its exact ingredient &amp; packaging cost.
+                          Select any B2C or B2B SKU (or click <strong>Calc</strong> below) to calculate and save its exact ingredient &amp; packaging cost.
                         </p>
                       </div>
                     </div>
@@ -968,7 +1022,6 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Active SKU Picker */}
                   {data.products.length > 0 && (
                     <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-xl border border-[#FDE68A] bg-white p-3">
                       <div className="w-full sm:w-80">
@@ -995,7 +1048,6 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Interactive Recipe Table */}
                   <div className="mt-4 overflow-x-auto rounded-xl border border-[#EADBC6] bg-white">
                     <table className="w-full text-left text-xs">
                       <thead>
@@ -1083,7 +1135,6 @@ export const AdminDashboardPage: React.FC = () => {
                     </table>
                   </div>
 
-                  {/* Yield, Overhead & Pricing Inputs */}
                   <div className="mt-4 grid grid-cols-2 items-start gap-3 sm:grid-cols-3 xl:grid-cols-6">
                     <InputField
                       label="Yield / Batch"
@@ -1105,13 +1156,12 @@ export const AdminDashboardPage: React.FC = () => {
                     <InputField label="Wastage %" type="number" step="0.5" value={calcWastagePct} onChange={(e) => setCalcWastagePct(e.target.value)} />
                     <InputField label="Pack Size (Pcs)" type="number" min={1} value={calcPackPcs} onChange={(e) => setCalcPackPcs(e.target.value)} />
                     <InputField label="Pack Cost (₹)" type="number" step="0.5" value={calcPkgPerBox} onChange={(e) => setCalcPkgPerBox(e.target.value)} />
-                    <InputField label="Sell Price (₹)" type="number" step="1" value={calcTargetPrice} onChange={(e) => setCalcTargetPrice(e.target.value)} />
+                    <InputField label="Sell Price (₹)" type="number" step="0.5" value={calcTargetPrice} onChange={(e) => setCalcTargetPrice(e.target.value)} />
                   </div>
 
-                  {/* Deterministic Summary Cards */}
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <div className="rounded-xl border border-[#EADBC6] bg-white p-3.5">
-                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Batch Dough / Batter Cost</p>
+                      <p className="text-[11px] font-bold uppercase text-[#8C6660]">Batch Dough Cost</p>
                       <p className="num-tabular mt-1 text-xl font-extrabold text-[#2D1614]">{formatInr(recipeCalc.totalBatchDoughCost)}</p>
                       <p className="mt-1 text-[11px] text-[#5C3A35]">Dough/pc: {formatInr(recipeCalc.doughPerDonut)} • Food/pc: {formatInr(recipeCalc.unitFoodCogs)}</p>
                     </div>
@@ -1121,7 +1171,7 @@ export const AdminDashboardPage: React.FC = () => {
                       <p className="mt-1 text-[11px] text-[#5C3A35]">Food {formatInr(recipeCalc.boxFoodCogs)} + Pack {formatInr(recipeCalc.boxPkgCost)}</p>
                     </div>
                     <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3.5">
-                      <p className="text-[11px] font-bold uppercase text-[#065F46]">Direct Net Profit (0% Cut)</p>
+                      <p className="text-[11px] font-bold uppercase text-[#065F46]">Direct / COD Profit</p>
                       <p className="num-tabular mt-1 text-xl font-extrabold text-[#059669]">
                         {formatInr(recipeCalc.directEcon.netContribution)}
                       </p>
@@ -1181,7 +1231,7 @@ export const AdminDashboardPage: React.FC = () => {
                             image_key: skuImageKey,
                             description: skuDesc,
                             is_active: skuActive,
-                            is_featured: skuFeatured,
+                            is_featured: skuChannel === 'B2C_DONUT' ? skuFeatured : false,
                           });
                           resetSkuForm();
                           await refreshBootstrap();
@@ -1192,14 +1242,14 @@ export const AdminDashboardPage: React.FC = () => {
                       className="mt-4 space-y-3"
                     >
                       <div className="grid gap-3 sm:grid-cols-2">
-                        <InputField label="SKU Code" required value={skuCode} onChange={(e) => setSkuCode(e.target.value)} placeholder="IDL-CHC-BEL-06" />
+                        <InputField label="SKU Code" required value={skuCode} onChange={(e) => setSkuCode(e.target.value)} placeholder="IDL-B2B-DRK-01" />
                         <SelectField
                           label="Channel"
                           value={skuChannel}
                           onChange={(e) => setSkuChannel(e.target.value as 'B2C_DONUT' | 'B2B_VADA')}
                           options={[
-                            { value: 'B2C_DONUT', label: 'B2C Mini Donuts' },
-                            { value: 'B2B_VADA', label: 'B2B Medu Vada' },
+                            { value: 'B2C_DONUT', label: 'B2C 6-Pc Boxes (Public)' },
+                            { value: 'B2B_VADA', label: 'B2B Wholesale (Private)' },
                           ]}
                         />
                       </div>
@@ -1221,12 +1271,14 @@ export const AdminDashboardPage: React.FC = () => {
                       <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#5C3A35]">
                         <label className="flex items-center gap-2 cursor-pointer">
                           <input type="checkbox" checked={skuActive} onChange={(e) => setSkuActive(e.target.checked)} />
-                          Active in Storefront
+                          Active
                         </label>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <input type="checkbox" checked={skuFeatured} onChange={(e) => setSkuFeatured(e.target.checked)} />
-                          Featured on Homepage
-                        </label>
+                        {skuChannel === 'B2C_DONUT' && (
+                          <label className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked={skuFeatured} onChange={(e) => setSkuFeatured(e.target.checked)} />
+                            Featured on Homepage
+                          </label>
+                        )}
                       </div>
                       <Button type="submit" variant="secondary" className="w-full" loading={busyAction === 'upsert-sku'}>
                         {skuId ? 'Update SKU' : 'Create SKU'}
@@ -1236,7 +1288,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <Card className="xl:col-span-8">
                     <h3 className="text-lg font-bold text-[#2D1614]">
-                      Storefront SKU Catalog &amp; Actual Unit Economics ({data.products.length})
+                      SKU Catalog &amp; Actual Unit Economics ({data.products.length})
                     </h3>
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full text-left text-xs">
@@ -1263,7 +1315,14 @@ export const AdminDashboardPage: React.FC = () => {
                             return (
                               <tr key={p.product_id} className={selectedCalcProductId === p.product_id ? 'bg-[#FFF8C9]/45' : undefined}>
                                 <td className="py-2.5 pr-2.5">
-                                  <p className="font-bold text-[#2D1614]">{p.name}</p>
+                                  <p className="font-bold text-[#2D1614]">
+                                    {p.name}{' '}
+                                    {p.channel === 'B2B_VADA' && (
+                                      <span className="ml-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-bold text-[#92400E]">
+                                        B2B PRIVATE
+                                      </span>
+                                    )}
+                                  </p>
                                   <p className="text-[11px] text-[#8C6660]">
                                     {p.sku} • {hasPhotoUrl ? '📷 Photo' : imgStr}{' '}
                                     {hasSavedRecipe && <span className="text-[#059669] font-semibold">• ✓ Recipe</span>}
@@ -1271,7 +1330,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   </p>
                                 </td>
                                 <td className="num-tabular py-2.5 pr-2.5 font-bold whitespace-nowrap">
-                                  {formatInr(p.base_price_inr, false)}
+                                  {formatInr(p.base_price_inr)}
                                 </td>
                                 <td className="num-tabular py-2.5 pr-2.5 whitespace-nowrap">
                                   {formatInr(totalCogs)}
@@ -1476,13 +1535,13 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 4: PRODUCTION & QA */}
+          {/* TAB 4: BATCHES & HYGIENE QA */}
           {tab === 'production' && (
             <div className="grid gap-6 xl:grid-cols-12">
               <Card className="xl:col-span-5">
                 <div className="flex items-center gap-2">
                   <Utensils className="h-5 w-5 text-[#FF2E7E]" />
-                  <h2 className="text-lg font-bold text-[#2D1614]">Log Shift Batch / Midday QA Gate</h2>
+                  <h2 className="text-lg font-bold text-[#2D1614]">Log Donut Batch &amp; Hygiene QA</h2>
                 </div>
                 <form
                   onSubmit={(e) => {
@@ -1509,13 +1568,13 @@ export const AdminDashboardPage: React.FC = () => {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <InputField label="Date (IST)" type="date" value={batchDate} onChange={(e) => setBatchDate(e.target.value)} />
                     <SelectField
-                      label="Shift / Gate"
+                      label="Batch Type"
                       value={batchShift}
                       onChange={(e) => setBatchShift(e.target.value as 'MORNING_B2B' | 'MIDDAY_QA' | 'EVENING_B2C')}
                       options={[
-                        { value: 'MORNING_B2B', label: 'Shift 1: Morning B2B (175°C)' },
-                        { value: 'MIDDAY_QA', label: 'Midday 90-Min QA Changeover' },
-                        { value: 'EVENING_B2C', label: 'Shift 2: Evening B2C (180°C)' },
+                        { value: 'EVENING_B2C', label: 'B2C 6-Pc Donut Batch (175–180°C)' },
+                        { value: 'MORNING_B2B', label: 'B2B Single Pouch Batch (175°C)' },
+                        { value: 'MIDDAY_QA', label: 'Kitchen Sanitation & Oil QA Gate' },
                       ]}
                     />
                   </div>
@@ -1526,23 +1585,23 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <InputField label="Wastage / Rejected Pcs" type="number" min={0} value={wastageUnits} onChange={(e) => setWastageUnits(e.target.value)} />
-                    <InputField label="Raw Batter Used (kg)" type="number" step="0.1" min={0} value={batterKg} onChange={(e) => setBatterKg(e.target.value)} />
+                    <InputField label="Dough Weight Used (kg)" type="number" step="0.1" min={0} value={batterKg} onChange={(e) => setBatterKg(e.target.value)} />
                   </div>
 
                   <div className="space-y-2 rounded-xl bg-[#F0F9FF] p-3 text-xs text-[#0369A1] border border-[#BAE6FD]">
                     <label className="flex items-center gap-2 font-semibold cursor-pointer">
                       <input type="checkbox" checked={sanitationOk} onChange={(e) => setSanitationOk(e.target.checked)} />
-                      Hopper &amp; Room 1/Room 2 surfaces sanitized (zero odor)
+                      Kneader bowl, cutters &amp; glazing station sanitized
                     </label>
                     <label className="flex items-center gap-2 font-semibold cursor-pointer">
                       <input type="checkbox" checked={oilChangeOk} onChange={(e) => setOilChangeOk(e.target.checked)} />
-                      Oil Drum A (Savory) / Drum B (Sweet) properly isolated
+                      Sweet frying oil filtered &amp; probe temp calibrated (175–180°C)
                     </label>
                   </div>
 
-                  <InputField label="Operator Notes" value={batchNotes} onChange={(e) => setBatchNotes(e.target.value)} placeholder="Oil clarity, viscosity, or shutdown note" />
+                  <InputField label="Operator Notes" value={batchNotes} onChange={(e) => setBatchNotes(e.target.value)} placeholder="Proofing time, oil clarity, or shutdown note" />
                   <Button type="submit" variant="primary" className="w-full" loading={busyAction === 'log-batch'}>
-                    Record Shift Log
+                    Record Batch Log
                   </Button>
                 </form>
               </Card>
@@ -1556,7 +1615,7 @@ export const AdminDashboardPage: React.FC = () => {
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-[#EADBC6] text-[#8C6660] uppercase">
-                          <th className="py-2 pr-3">Date / Shift</th>
+                          <th className="py-2 pr-3">Date / Batch</th>
                           <th className="py-2 pr-3">Output / Waste</th>
                           <th className="py-2 pr-3">Sanitation &amp; Oil QA</th>
                           <th className="py-2">Notes</th>
@@ -1575,7 +1634,7 @@ export const AdminDashboardPage: React.FC = () => {
                             </td>
                             <td className="py-2.5 pr-3">
                               <span className="block">Sanitized: {String(b.sanitation_verified).toUpperCase() === 'TRUE' ? '✅' : '⚠️'}</span>
-                              <span className="block">Oil A/B: {String(b.oil_change_verified).toUpperCase() === 'TRUE' ? '✅' : '⚠️'}</span>
+                              <span className="block">Oil QA: {String(b.oil_change_verified).toUpperCase() === 'TRUE' ? '✅' : '⚠️'}</span>
                             </td>
                             <td className="py-2.5 text-[#5C3A35]">{b.notes || '—'}</td>
                           </tr>
@@ -1588,7 +1647,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 5: INVENTORY (WITH ADD NEW INVENTORY ITEM FORM) */}
+          {/* TAB 5: INVENTORY */}
           {tab === 'inventory' && (
             <div className="grid gap-6 xl:grid-cols-12">
               <Card className="xl:col-span-4">
@@ -1597,7 +1656,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <h2 className="text-lg font-bold text-[#2D1614]">Add New Inventory Item</h2>
                 </div>
                 <p className="mt-1 text-xs text-[#5C3A35]">
-                  Add scratch ingredients (Eggs, Maida, Butter, Yeast, Milk Powder) or new packaging items.
+                  Add scratch ingredients (Eggs, Maida, Butter, Yeast, Milk Powder) or B2B pouches / 6-pc boxes.
                 </p>
                 <form
                   onSubmit={(e) => {
@@ -1626,17 +1685,17 @@ export const AdminDashboardPage: React.FC = () => {
                     required
                     value={newInvName}
                     onChange={(e) => setNewInvName(e.target.value)}
-                    placeholder="e.g. Fresh Eggs / Maida Flour / Butter"
+                    placeholder="e.g. Fresh Eggs / Maida Flour / BOPP Pouches"
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <SelectField
-                      label="Shift Tag"
+                      label="Category Tag"
                       value={newInvShift}
                       onChange={(e) => setNewInvShift(e.target.value as 'MORNING' | 'EVENING' | 'SHARED')}
                       options={[
-                        { value: 'EVENING', label: 'Evening (Donuts)' },
-                        { value: 'MORNING', label: 'Morning (Vada)' },
-                        { value: 'SHARED', label: 'Shared Facility' },
+                        { value: 'EVENING', label: 'B2C 6-Pc Boxes' },
+                        { value: 'MORNING', label: 'B2B Pouches' },
+                        { value: 'SHARED', label: 'Shared Ingredients' },
                       ]}
                     />
                     <SelectField
@@ -1646,7 +1705,7 @@ export const AdminDashboardPage: React.FC = () => {
                       options={[
                         { value: 'KG', label: 'KG' },
                         { value: 'LITRE', label: 'LITRE' },
-                        { value: 'PCS', label: 'PCS (e.g. Eggs)' },
+                        { value: 'PCS', label: 'PCS (Eggs / Pouches)' },
                         { value: 'BOX', label: 'BOX' },
                       ]}
                     />
@@ -1692,7 +1751,7 @@ export const AdminDashboardPage: React.FC = () => {
               </Card>
 
               <Card className="xl:col-span-8">
-                <h2 className="text-lg font-bold text-[#2D1614]">Kolkata Wholesale Stock &amp; Oil Drums</h2>
+                <h2 className="text-lg font-bold text-[#2D1614]">Kitchen Ingredients &amp; Packaging Stock</h2>
                 <p className="mt-1 text-xs text-[#5C3A35]">
                   Adjust stock on purchase (+qty) or consumption (-qty). Restocking auto-logs verified Raw Material outlay into the Ledger.
                 </p>
@@ -1701,7 +1760,7 @@ export const AdminDashboardPage: React.FC = () => {
                     <thead>
                       <tr className="border-b border-[#EADBC6] text-[#8C6660] uppercase">
                         <th className="py-2 pr-3">Ingredient / Packaging</th>
-                        <th className="py-2 pr-3">Shift</th>
+                        <th className="py-2 pr-3">Tag</th>
                         <th className="py-2 pr-3">Stock / Min</th>
                         <th className="py-2 pr-3">Cost/Unit</th>
                         <th className="py-2">Adjust Stock</th>
@@ -1800,21 +1859,21 @@ export const AdminDashboardPage: React.FC = () => {
                       options={[
                         { value: 'RAW_MATERIAL', label: 'Raw Material / Packaging' },
                         { value: 'OVERHEAD', label: 'Hardware / FSSAI / Electricity' },
-                        { value: 'B2B_PAYMENT', label: 'B2B Vendor Receipt' },
+                        { value: 'B2B_PAYMENT', label: 'B2B Counter Receipt' },
                         { value: 'B2C_REVENUE', label: 'B2C Cash Receipt' },
                       ]}
                     />
                     <SelectField
-                      label="Shift Allocation"
+                      label="Channel Allocation"
                       value={ledShift}
                       onChange={(e) => setLedShift(e.target.value as 'MORNING_B2B' | 'EVENING_B2C' | 'SHARED')}
                       options={[
-                        { value: 'SHARED', label: 'Shared 2BHK Facility' },
-                        { value: 'MORNING_B2B', label: 'Morning B2B Vada' },
-                        { value: 'EVENING_B2C', label: 'Evening B2C Donuts' },
+                        { value: 'SHARED', label: 'Shared Kitchen' },
+                        { value: 'MORNING_B2B', label: 'B2B Wholesale Donuts' },
+                        { value: 'EVENING_B2C', label: 'B2C 6-Pc Mini Donuts' },
                       ]}
                     />
-                    <InputField label="Party / Description" required value={ledParty} onChange={(e) => setLedParty(e.target.value)} placeholder="e.g. OFS-01 Machine / Posta Dal" />
+                    <InputField label="Party / Description" required value={ledParty} onChange={(e) => setLedParty(e.target.value)} placeholder="e.g. Dough Kneader / Maida / Packaging" />
                     <div className="grid gap-3 sm:grid-cols-2">
                       <InputField label="Amount INR" type="number" step="0.01" required value={ledAmount} onChange={(e) => setLedAmount(e.target.value)} />
                       <SelectField
@@ -1962,11 +2021,11 @@ export const AdminDashboardPage: React.FC = () => {
                       🍩 <strong>Fresh Mini Donut 6-Packs in Garia!</strong>
                     </p>
                     <p>
-                      Skip Swiggy/Zomato commission — order direct from our kitchen at {formatInr(99, false)} / {formatInr(119, false)} per pack!
+                      Skip Swiggy/Zomato commission — order direct from our kitchen starting at {formatInr(139, false)} per 6-pc pack!
                       Pool {formatInr(Number(settingsForm.free_delivery_threshold_inr || 350), false)}+ with friends or coworkers for <strong>FREE Hyperlocal Garia delivery</strong>.
                     </p>
                     <p className="text-[11px] font-semibold text-[#059669] break-all">
-                      Pre-order for 4–8 PM batch: {window.location.origin + window.location.pathname}#/menu
+                      Pre-order for 2–8 PM batch: {window.location.origin + window.location.pathname}#/menu
                     </p>
                   </div>
                   <a
@@ -2023,7 +2082,7 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
 
               <Card>
-                <h2 className="text-lg font-bold text-[#2D1614]">Customer &amp; Vendor Support Tickets</h2>
+                <h2 className="text-lg font-bold text-[#2D1614]">Customer &amp; Partner Support Tickets</h2>
                 {data.tickets.length === 0 ? (
                   <div className="mt-4">
                     <EmptyState icon={<Ticket className="h-6 w-6" />} title="Inbox Clear" description="No support inquiries or catering requests pending." />
@@ -2123,7 +2182,7 @@ export const AdminDashboardPage: React.FC = () => {
                         })
                       }
                     >
-                      Generate Dual-Shift Ops Briefing
+                      Generate Kitchen Ops Briefing
                     </Button>
 
                     {aiBriefing && (
@@ -2150,8 +2209,8 @@ export const AdminDashboardPage: React.FC = () => {
                         onClick={() =>
                           runAction('ai-copy', async () => {
                             const res = await api.runAutomationOrAi<AiInsightResponse>('AI_MARKETING_COPY', {
-                              sku_name: 'Belgian Chocolate (6 Pcs)',
-                              price_inr: 119,
+                              sku_name: 'Chocolate Sprinkle (6 Pcs)',
+                              price_inr: 169,
                               occasion: copyOccasion,
                             });
                             setAiCopy(res);
@@ -2269,7 +2328,7 @@ export const AdminDashboardPage: React.FC = () => {
                       step="10"
                       value={settingsForm.free_delivery_threshold_inr || '350'}
                       onChange={(e) => setSettingsForm((p) => ({ ...p, free_delivery_threshold_inr: e.target.value }))}
-                      helperText="Default ₹350 (~3–4 packs) to trigger free delivery & group pooling."
+                      helperText="Default ₹350 (~2–3 packs) to trigger free delivery."
                     />
                     <InputField
                       label="Viral Group-Buy Banner Message"
@@ -2281,7 +2340,7 @@ export const AdminDashboardPage: React.FC = () => {
                       label="B2B Default Price (INR)"
                       type="number"
                       step="0.25"
-                      value={settingsForm.b2b_default_unit_price_inr || '3.50'}
+                      value={settingsForm.b2b_default_unit_price_inr || '14.50'}
                       onChange={(e) => setSettingsForm((p) => ({ ...p, b2b_default_unit_price_inr: e.target.value }))}
                     />
                     <InputField
