@@ -34,7 +34,7 @@ function runTest(name: string, fn: () => void): void {
   }
 }
 
-console.log('=== Invisible Donut Lab — Deterministic Unit & Smoke Tests ===');
+console.log('=== Invisible Donuts Lab — Deterministic Unit & Smoke Tests ===');
 
 runTest('1. Currency rounding handles floating-point IEEE-754 edge cases', () => {
   assertEqual(roundCurrency(1.005), 1.01, '1.005 rounding');
@@ -42,22 +42,22 @@ runTest('1. Currency rounding handles floating-point IEEE-754 edge cases', () =>
   assertEqual(roundCurrency(189 - 68.16), 120.84, '189 - 68.16');
 });
 
-runTest('2. Morning B2B Medu Vada batter & OFS-01 throughput (300 pcs)', () => {
+runTest('2. B2B Donut dough & kneader throughput (300 pcs @ 40g)', () => {
   const res = calculateBatterRequirements(300);
   assertEqual(res.pcs, 300);
-  assertEqual(res.rawBatterKg, 6.0);
-  assertEqual(res.dryUradDalKg, 2.91);
-  assertEqual(res.ofsHours, 1.67);
-  assertEqual(res.cogsInr, 723.0);
+  assertEqual(res.rawBatterKg, 12.0); // 300 * 40g = 12.0 kg
+  assertEqual(res.dryUradDalKg, 6.9); // 12.0 / 1.74 = 6.896 -> 6.90 kg
+  assertEqual(res.ofsHours, 1.67); // 300 / 180 = 1.666 -> 1.67 hrs
+  assertEqual(res.cogsInr, 1914.0); // 300 * ₹6.38 = ₹1914.00
 });
 
-runTest('3. B2B Vendor Margin Calculator (100 vadas/day @ ₹3.50 wholesale vs ₹5.00 stall)', () => {
-  const econ = calculateB2BVendorEconomics(100, 3.5, 5.0);
-  assertEqual(econ.dailyWholesaleCost, 350);
-  assertEqual(econ.dailyVendorRevenue, 500);
-  assertEqual(econ.dailyVendorGrossProfit, 150);
-  assertEqual(econ.monthlyVendorGrossProfit, 3900);
-  assertEqual(econ.vendorMarginPct, 30);
+runTest('3. B2B Vendor Margin Calculator (12 donuts/day @ ₹14.50 wholesale vs ₹20.00 stall)', () => {
+  const econ = calculateB2BVendorEconomics(12, 14.5, 20.0);
+  assertEqual(econ.dailyWholesaleCost, 174);
+  assertEqual(econ.dailyVendorRevenue, 240);
+  assertEqual(econ.dailyVendorGrossProfit, 66);
+  assertEqual(econ.monthlyVendorGrossProfit, 1716); // 66 * 26 days
+  assertEqual(econ.vendorMarginPct, 27.5); // (66 / 240) * 100 = 27.5%
 });
 
 runTest('4. B2C Direct Channel Economics (₹189 box, 0% cut, ₹68.16 COGS)', () => {
@@ -102,16 +102,16 @@ runTest('6. Edge cases: zero & negative inputs clamp cleanly without NaN', () =>
 });
 
 runTest('7. WhatsApp & Zero-Fee UPI deep-link builders', () => {
-  const wa = buildWhatsAppUrl('9830012345', 'Hello 12-pc Box');
-  assertEqual(wa, 'https://wa.me/919830012345?text=Hello%2012-pc%20Box');
+  const wa = buildWhatsAppUrl('9875450661', 'Hello 6-pc Box');
+  assertEqual(wa, 'https://wa.me/919875450661?text=Hello%206-pc%20Box');
 
-  const unconfiguredUpi = buildUpiIntentUri('CONFIGURE_UPI_IN_ADMIN@upi', 'IDL', 189, 'Test');
+  const unconfiguredUpi = buildUpiIntentUri('CONFIGURE_UPI_IN_ADMIN@upi', 'IDL', 149, 'Test');
   assertEqual(unconfiguredUpi, '');
 
-  const validUpi = buildUpiIntentUri('idlkitchen@okaxis', 'Invisible Donut Lab', 189, 'IDL-1234');
+  const validUpi = buildUpiIntentUri('idlkitchen@okaxis', 'Invisible Donuts Lab', 149, 'IDL-1234');
   assertOk(validUpi.startsWith('upi://pay?'), 'valid UPI scheme');
   assertOk(validUpi.includes('pa=idlkitchen%40okaxis'), 'valid VPA encoding');
-  assertOk(validUpi.includes('am=189.00'), 'valid fixed 2-decimal INR amount');
+  assertOk(validUpi.includes('am=149.00'), 'valid fixed 2-decimal INR amount');
 });
 
 runTest('8. Deterministic Hyperlocal Delivery Fee & Group-Buy Free-Delivery Threshold', () => {
