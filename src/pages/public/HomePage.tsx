@@ -23,7 +23,7 @@ import { Badge, Button, Card } from '../../components/ui/CommonUI';
 
 const HOME_FAQS = [
   {
-    q: 'How are Invisible Donut Lab mini donuts made?',
+    q: 'How are Invisible Donuts Lab mini donuts made?',
     a: 'Every batch is kneaded fresh in our Boalia, Garia kitchen using enriched yeast-raised dough (made with flour, butter, milk powder, sugar, and eggs), hand-cut, fried to a pillowy golden puff, and glazed warm in standardized 6-piece packs.',
   },
   {
@@ -32,11 +32,11 @@ const HOME_FAQS = [
   },
   {
     q: 'How do you maintain kitchen hygiene and clean glazing separation?',
-    a: 'Our Boalia, Garia 2BHK unit isolates Raw Dough Kneading & Proofing (Room 1) from Hot Frying (Kitchen with exhaust & temperature control) and Clean Glazing & 6-Pc Packing (Room 2).',
+    a: 'Our Boalia, Garia kitchen isolates Raw Dough Kneading & Proofing from Hot Frying (temperature-controlled oil with exhaust ventilation) and Clean Glazing & 6-Pc Packing.',
   },
   {
     q: 'Can I order 12 or 24 mini donuts for birthdays or office treats?',
-    a: 'Yes! All flavours ship in our standardized 6-piece box—simply add 2 packs (12 pcs) or 4 packs (24 pcs) in the Menu & Box Builder and add your custom gift message.',
+    a: 'Yes! All retail flavours ship in our standardized 6-piece box—simply add 2 packs (12 pcs) or 4 packs (24 pcs) in the Menu & Box Builder and add your custom gift message.',
   },
 ];
 
@@ -44,10 +44,14 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
   const { products, settings } = useAuth();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  const featuredProducts = products.filter((p) => p.is_featured).slice(0, 3);
+  // Strict B2C isolation: never expose B2B wholesale SKUs or prices on the public homepage
+  const b2cProducts = products.filter((p) => p.channel === 'B2C_DONUT');
+  const featuredList = b2cProducts.filter((p) => p.is_featured);
+  const featuredProducts = (featuredList.length > 0 ? featuredList : b2cProducts).slice(0, 3);
+
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsapp_number,
-    'Hi Invisible Donut Lab! I want to order a fresh 6-piece Mini Donut Box from your Garia kitchen.'
+    'Hi Invisible Donuts Lab! I want to order a fresh 6-piece Mini Donut Box from your Garia kitchen.'
   );
 
   return (
@@ -69,7 +73,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-[#5C3A35] sm:text-lg">
               Hand-cut, pillowy yeast-raised mini donuts glazed fresh every afternoon (2:00–8:00 PM) under{' '}
               <strong>{settings.business_name}</strong> in standardized 6-piece packs across{' '}
-              <strong>Classics, Chocolate Lab &amp; Signature Lab</strong>—built on a lean 2BHK kitchen designed for Phase 2 morning B2B expansion.
+              <strong>Classics, Chocolate Lab &amp; Signature Lab</strong>—plus dedicated B2B Supply for local counters &amp; canteens.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -87,7 +91,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                 leftIcon={<Store className="h-4 w-4 text-[#D97706]" />}
                 onClick={() => onNavigate('/b2b-supply')}
               >
-                Phase 2 B2B Supply
+                B2B Supply
               </Button>
             </div>
 
@@ -137,8 +141,8 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
           {[
             {
               icon: <ShieldCheck className="h-5 w-5 text-[#059669]" />,
-              title: 'Zoned 2BHK Hygiene',
-              desc: 'Dedicated rooms for dough kneading/proofing vs. clean glazing & packing.',
+              title: 'Zoned Kitchen Hygiene',
+              desc: 'Dedicated zones for dough kneading/proofing vs. clean glazing & packing.',
             },
             {
               icon: <Clock className="h-5 w-5 text-[#0284C7]" />,
@@ -169,7 +173,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
         </div>
       </section>
 
-      {/* 3. FEATURED BOXES & OFFERINGS */}
+      {/* 3. FEATURED B2C BOXES ONLY */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -196,9 +200,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                   packSize={prod.pack_size_pcs}
                 />
                 <div className="mt-4 flex items-center justify-between gap-2">
-                  <Badge tone={prod.channel === 'B2B_VADA' ? 'amber' : 'mint'}>
-                    {prod.channel === 'B2B_VADA' ? 'Phase 2 B2B' : prod.category}
-                  </Badge>
+                  <Badge tone="mint">{prod.category}</Badge>
                   <span className="num-tabular text-lg font-extrabold text-[#FF2E7E]">
                     {formatInr(prod.base_price_inr, false)}
                   </span>
@@ -217,14 +219,8 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
                 </div>
               </div>
               <div className="mt-5 pt-4 border-t border-[#F6EFE4]">
-                <Button
-                  className="w-full"
-                  variant={prod.channel === 'B2B_VADA' ? 'amber' : 'primary'}
-                  onClick={() =>
-                    onNavigate(prod.channel === 'B2B_VADA' ? '/b2b-supply' : '/menu')
-                  }
-                >
-                  {prod.channel === 'B2B_VADA' ? 'Explore B2B Vendor Program' : 'Order 6-Pc Pack'}
+                <Button className="w-full" variant="primary" onClick={() => onNavigate('/menu')}>
+                  Order 6-Pc Pack
                 </Button>
               </div>
             </Card>
@@ -232,16 +228,16 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
         </div>
       </section>
 
-      {/* 4. LEAN KITCHEN ARCHITECTURE */}
+      {/* 4. KITCHEN WORKFLOW ARCHITECTURE */}
       <section className="border-y border-[#EADBC6] bg-[#FFF8C9]/35 py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <Badge tone="sprinkle">Lean Kitchen Roadmap</Badge>
+            <Badge tone="sprinkle">Kitchen Process</Badge>
             <h2 className="mt-2 text-3xl font-bold text-[#2D1614]">
-              Phase 1 Manual Craft Today. Dual-Shift Scale Tomorrow.
+              Freshly Kneaded Dough. Hygienic Room-Separated Glazing.
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-              We launch lean with kneaded, hand-cut yeast mini donuts in our zoned Garia kitchen (2:00–8:00 PM IST), while keeping our morning B2B Medu Vada infrastructure ready for Phase 2 capacity expansion.
+              Every afternoon we bake fresh 6-piece mini donut packs for direct Garia delivery, alongside morning single-piece B2B counter supplies for approved partner cafés and stalls.
             </p>
           </div>
           <div className="mt-8">
@@ -258,7 +254,7 @@ export const HomePage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({ 
             Customer Reviews — Publishing Soon
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-[#5C3A35]">
-            Invisible Donut Lab never publishes invented testimonials or synthetic ratings. Verified reviews from Garia mini-donut box buyers will appear here once completed deliveries are logged in our system.
+            Invisible Donuts Lab never publishes invented testimonials or synthetic ratings. Verified reviews from Garia mini-donut buyers will appear here once completed deliveries are logged in our system.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button variant="outline" onClick={() => onNavigate('/contact')}>
