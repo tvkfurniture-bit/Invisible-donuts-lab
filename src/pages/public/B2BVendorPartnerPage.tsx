@@ -1,11 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Calculator, CheckCircle2, Clock, Gift, ShieldCheck, Store, Truck } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Clock, Gift, Lock, ShieldCheck, Store, Truck } from 'lucide-react';
 import { getCapturedReferralCode } from '../../App';
-import {
-  BRAND_CONFIG,
-  calculateB2BVendorEconomics,
-  formatInr,
-} from '../../config/appConfig';
+import { BRAND_CONFIG } from '../../config/appConfig';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../services/api';
@@ -13,20 +9,20 @@ import { RoutePath } from '../../types';
 import { ProductBoxArtwork } from '../../components/illustrations/BrandVisuals';
 import { Badge, Button, Card, InputField } from '../../components/ui/CommonUI';
 
+const B2B_FLAVOUR_LINEUP = [
+  'Classic Powdered Sugar Ring',
+  'Cinnamon Spice Sugar Ring',
+  'Firm-Set Dark Choco Ring',
+  'Choco Sprinkle Party Ring',
+  'Jam-Filled Sugar Puff',
+  'White Choco Drizzle Ring',
+];
+
 export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({
   onNavigate,
 }) => {
-  const { settings, setAuthSession, backendConfigured } = useAuth();
+  const { setAuthSession, backendConfigured } = useAuth();
   const { showToast } = useToast();
-
-  const [calcQty, setCalcQty] = useState<number>(100);
-  const [retailPrice, setRetailPrice] = useState<number>(5.0);
-  const wholesalePrice = Number(settings.b2b_default_unit_price_inr || 3.5);
-
-  const economics = useMemo(
-    () => calculateB2BVendorEconomics(calcQty, wholesalePrice, retailPrice),
-    [calcQty, wholesalePrice, retailPrice]
-  );
 
   const capturedCode = getCapturedReferralCode();
   const [fullName, setFullName] = useState('');
@@ -36,7 +32,7 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [dailyQty, setDailyQty] = useState('50');
+  const [dailyQty, setDailyQty] = useState(String(BRAND_CONFIG.b2bMinDailyQty));
   const [referredBy, setReferredBy] = useState(() => capturedCode);
   const [submitting, setSubmitting] = useState(false);
 
@@ -61,7 +57,7 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
         referred_by: referredBy,
       });
       setAuthSession(session);
-      showToast('Vendor application submitted! Opening your B2B Portal.', 'success');
+      showToast('Partner application submitted! Opening your B2B Portal.', 'success');
       onNavigate('/vendor/dashboard');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Application failed.', 'error');
@@ -75,19 +71,19 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
       {/* Top Hero */}
       <div className="grid items-center gap-8 rounded-3xl border border-[#FDE68A] bg-gradient-to-br from-[#FFFBEB] via-white to-[#FFF8C9] p-6 sm:p-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <Badge tone="amber">☀️ Morning Shift B2B Supply • 5:30 AM – 9:30 AM</Badge>
+          <Badge tone="amber">🍩 B2B Wholesale Donut Supply • Tea Stalls, Station Counters &amp; Canteens</Badge>
           <h1 className="mt-3 text-3xl font-bold text-[#2D1614] sm:text-4xl">
-            Skip the 3:00 AM Grinding. Serve Standardized Hot Medu Vadas.
+            Stock Fresh Single-Piece Donuts at Your Counter Every Morning.
           </h1>
           <p className="mt-3 text-base leading-relaxed text-[#5C3A35]">
-            Built for breakfast stalls and roadside eateries across Boalia, Mahamayatala, and Garia Station Road. Receive consistent, automated-ring mini Medu Vadas every morning between <strong>6:15 AM and 7:15 AM</strong>.
+            Built for tea stalls, railway station counters, college canteens, and local cafés across Boalia, Garia, Mahamayatala, and Jadavpur. Receive freshly baked, individually sealed single-piece donuts in stamped food-grade pouches ready for instant counter sale.
           </p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {[
-              { icon: <Clock className="h-4 w-4 text-[#D97706]" />, label: '6:15–7:15 AM Drop', sub: 'Insulated thermal crates' },
-              { icon: <ShieldCheck className="h-4 w-4 text-[#059669]" />, label: '50 Pcs Min / Day', sub: `Target ${formatInr(wholesalePrice)}/pc COD` },
-              { icon: <Truck className="h-4 w-4 text-[#0284C7]" />, label: '8:00 PM Cutoff', sub: 'Edit tomorrow anytime prior' },
+              { icon: <Clock className="h-4 w-4 text-[#D97706]" />, label: 'Fresh Daily Drops', sub: 'Morning counter-ready delivery' },
+              { icon: <ShieldCheck className="h-4 w-4 text-[#059669]" />, label: 'Hygienic Pouches', sub: 'Sealed, stamped & non-messy glazes' },
+              { icon: <Truck className="h-4 w-4 text-[#0284C7]" />, label: '8:00 PM Cutoff', sub: 'Adjust next-day mix in your portal' },
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-[#EADBC6] bg-white p-3.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#2D1614]">
@@ -100,98 +96,48 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
         </div>
 
         <div className="lg:col-span-5">
-          <ProductBoxArtwork imageKey="b2b_vada_pack" name="Morning Medu Vada Wholesale Pack" />
+          <ProductBoxArtwork imageKey="box_6_classic" name="B2B Packaged Donut Assortment" packSize={6} />
           <div className="mt-3 rounded-2xl border border-[#FDE68A] bg-white p-4 text-xs text-[#5C3A35]">
-            <p className="font-bold text-[#2D1614]">Standardized Recipe Specs:</p>
-            <ul className="mt-1.5 space-y-1">
-              <li>• Pure Dhuli Urad Dal + Rice Flour crunch + Ginger, Chili, Hing &amp; Curry Leaf</li>
-              <li>• Uniform 20g raw portion extruded via automated OFS-01 line</li>
-              <li>• Dedicated Savory Oil Drum A (zero cross-contamination)</li>
-            </ul>
+            <p className="font-bold text-[#2D1614]">6 Available Single-Piece Pouch Varieties:</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {B2B_FLAVOUR_LINEUP.map((fl) => (
+                <span key={fl} className="rounded-full bg-[#FFFBEB] border border-[#FDE68A] px-2.5 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                  {fl}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        {/* Deterministic Stall Margin Calculator */}
+        {/* Partner Privacy & Benefits Column (No Public Wholesale Pricing Exposed) */}
         <div className="space-y-6 lg:col-span-5">
           <Card className="border-2 border-[#FDE68A] bg-[#FFFDF9]">
             <div className="flex items-center gap-2">
-              <Calculator className="h-5 w-5 text-[#D97706]" />
-              <h2 className="text-lg font-bold text-[#2D1614]">Vendor Margin Calculator</h2>
+              <Lock className="h-5 w-5 text-[#D97706]" />
+              <h2 className="text-lg font-bold text-[#2D1614]">Partner-Only Wholesale Rates</h2>
             </div>
-            <p className="mt-1 text-xs text-[#5C3A35]">
-              Deterministic math based on {formatInr(wholesalePrice)}/pc wholesale vs. your stall plate price.
+            <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
+              To protect our retail partners&apos; counter margins, wholesale rate cards, contract tiers, and B2B order tools are visible <strong>only inside the authenticated Vendor Portal</strong> after Admin approval.
             </p>
-
-            <div className="mt-5 space-y-4">
-              <div>
-                <div className="flex justify-between text-xs font-bold text-[#2D1614]">
-                  <span>Daily Standing Quantity</span>
-                  <span className="num-tabular text-[#D97706]">{calcQty} pcs / day</span>
-                </div>
-                <input
-                  type="range"
-                  min={50}
-                  max={300}
-                  step={10}
-                  value={calcQty}
-                  onChange={(e) => setCalcQty(Number(e.target.value))}
-                  aria-label="Daily standing quantity"
-                  className="mt-2 w-full accent-[#D97706]"
-                />
-              </div>
-
-              <InputField
-                label="Your Retail Selling Price per Piece (INR)"
-                type="number"
-                step="0.5"
-                min={wholesalePrice}
-                value={retailPrice}
-                onChange={(e) => setRetailPrice(Number(e.target.value) || 0)}
-                helperText="Example: 4 vadas + chutney for ₹20 = ₹5.00/pc"
-              />
-
-              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#EADBC6] bg-white p-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-[#8C6660]">Daily Wholesale Cost</p>
-                  <p className="num-tabular mt-1 text-lg font-extrabold text-[#2D1614]">
-                    {formatInr(economics.dailyWholesaleCost)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-[#8C6660]">Daily Stall Revenue</p>
-                  <p className="num-tabular mt-1 text-lg font-extrabold text-[#2D1614]">
-                    {formatInr(economics.dailyVendorRevenue)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-[#8C6660]">Daily Gross Profit</p>
-                  <p className="num-tabular mt-1 text-lg font-extrabold text-[#059669]">
-                    {formatInr(economics.dailyVendorGrossProfit)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase text-[#8C6660]">26-Day Monthly Profit</p>
-                  <p className="num-tabular mt-1 text-lg font-extrabold text-[#059669]">
-                    {formatInr(economics.monthlyVendorGrossProfit, false)}
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs font-semibold text-[#5C3A35]">
-                Stall Gross Margin: <span className="num-tabular text-[#059669]">{economics.vendorMarginPct}%</span> (before chutney/plate cost, zero soaking/grinding labour).
-              </p>
+            <div className="mt-4 rounded-xl border border-[#EADBC6] bg-white p-4 text-xs text-[#5C3A35] space-y-2">
+              <p className="font-bold text-[#2D1614]">Already an Approved Partner?</p>
+              <p>Sign in to view your custom rate, edit tomorrow&apos;s mix before 8:00 PM IST, and track deliveries.</p>
+              <Button variant="outline" size="sm" onClick={() => onNavigate('/login')}>
+                Partner Login
+              </Button>
             </div>
           </Card>
 
           <Card>
-            <h3 className="text-base font-bold text-[#2D1614]">Why Vendors Switch to Our Supply</h3>
+            <h3 className="text-base font-bold text-[#2D1614]">Why Counters Choose Our Donuts</h3>
             <ul className="mt-3 space-y-2.5 text-sm text-[#5C3A35]">
               {[
-                'Zero 3:00 AM dal soaking, wet-grinding, or mixer burnout.',
-                'Consistent ring shape & crunch every single morning.',
-                'Adjust next morning’s count up or down before 8:00 PM IST.',
-                'Simple spot COD/UPI or weekly reconciled ledger.',
+                'Palm-sized soft yeast donuts engineered to stay tender all day inside sealed pouches.',
+                'Firm-set compound glazes & dry sugar coatings that stay neat on counter displays.',
+                'Mixed assortments available across 6 fast-moving flavours from a single supplier.',
+                'Adjust tomorrow’s crate quantities anytime before 8:00 PM IST in your Vendor Portal.',
               ].map((pt) => (
                 <li key={pt} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
@@ -208,52 +154,52 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
             <div className="flex items-center gap-2">
               <Store className="h-5 w-5 text-[#D97706]" />
               <h2 className="text-xl font-bold text-[#2D1614]">
-                Apply for Morning B2B Vendor Supply
+                Apply for B2B Donut Supply
               </h2>
             </div>
             <p className="mt-1 text-sm text-[#5C3A35]">
-              Register your stall below to unlock the B2B Vendor Portal. Our Boalia kitchen reviews applications and schedules a sample tasting batch.
+              Register your tea stall, station counter, café, or canteen below. Our Garia kitchen team will schedule a sample tasting and share your partner rate sheet upon approval.
             </p>
 
             {capturedCode && (
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs font-semibold text-[#92400E]">
                 <Gift className="h-4 w-4 text-[#D97706]" />
-                <span>Neighbour Stall Invitation Applied: <strong>{capturedCode}</strong></span>
+                <span>Partner Invitation Applied: <strong>{capturedCode}</strong></span>
               </div>
             )}
 
             <form onSubmit={handleApply} className="mt-6 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <InputField
-                  label="Owner Full Name"
+                  label="Owner / Manager Name"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Subhashis Mondal"
                 />
                 <InputField
-                  label="Stall / Shop Name"
+                  label="Stall / Canteen / Café Name"
                   required
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g. Maa Tara Tiffin Corner"
+                  placeholder="e.g. Garia Station Tea Corner"
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <InputField
-                  label="Stall Landmark & Address"
+                  label="Counter Landmark & Address"
                   required
                   value={stallLocation}
                   onChange={(e) => setStallLocation(e.target.value)}
-                  placeholder="e.g. Near Garia Station Gate 2"
+                  placeholder="e.g. Near Garia Station Platform Gate"
                 />
                 <InputField
                   label="Route Zone"
                   required
                   value={routeZone}
                   onChange={(e) => setRouteZone(e.target.value)}
-                  placeholder="Boalia / Mahamayatala / Garia"
+                  placeholder="Boalia / Mahamayatala / Garia / Jadavpur"
                 />
               </div>
 
@@ -272,17 +218,17 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="vendor@example.com"
+                  placeholder="partner@example.com"
                 />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <InputField
-                  label="Est. Daily Qty (Min 50)"
+                  label={`Est. Daily Qty (Min ${BRAND_CONFIG.b2bMinDailyQty})`}
                   required
                   type="number"
                   min={BRAND_CONFIG.b2bMinDailyQty}
-                  step={10}
+                  step={5}
                   value={dailyQty}
                   onChange={(e) => setDailyQty(e.target.value)}
                 />
@@ -299,16 +245,16 @@ export const B2BVendorPartnerPage: React.FC<{ onNavigate: (path: RoutePath) => v
                   label="Referral Code (Optional)"
                   value={referredBy}
                   onChange={(e) => setReferredBy(e.target.value)}
-                  placeholder="Neighbour stall code"
+                  placeholder="Partner referral code"
                 />
               </div>
 
               <div className="rounded-xl bg-[#FFFBEB] p-3.5 text-xs text-[#92400E] border border-[#FDE68A]">
-                Supply Terms: Minimum {BRAND_CONFIG.b2bMinDailyQty} pieces/day. Payment is Spot COD or UPI on morning delivery unless credit is explicitly approved by Admin.
+                Supply Terms: Spot Cash or verified UPI settlement on delivery. Partner wholesale pricing is disclosed privately upon account review and approval.
               </div>
 
               <Button type="submit" variant="amber" size="lg" className="w-full" loading={submitting}>
-                Submit B2B Vendor Application
+                Submit B2B Supply Application
               </Button>
             </form>
           </Card>
