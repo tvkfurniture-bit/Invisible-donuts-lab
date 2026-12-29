@@ -12,8 +12,10 @@ import {
 import {
   BRAND_CONFIG,
   buildUpiIntentUri,
+  buildViralInviteUrl,
   formatInr,
   getIstDateString,
+  roundCurrency,
 } from '../../config/appConfig';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -53,7 +55,7 @@ export const VendorPortalPage: React.FC = () => {
 
   const istTomorrow = getIstDateString(1);
   const [overrideDate, setOverrideDate] = useState(() => getIstDateString(1));
-  const [overrideQty, setOverrideQty] = useState('50');
+  const [overrideQty, setOverrideQty] = useState(String(BRAND_CONFIG.b2bMinDailyQty));
   const [overrideReason, setOverrideReason] = useState('');
   const [savingOverride, setSavingOverride] = useState(false);
 
@@ -147,11 +149,15 @@ export const VendorPortalPage: React.FC = () => {
     }
   };
 
+  const inviteUrl = user?.referral_code
+    ? buildViralInviteUrl(user.referral_code, '/b2b-supply')
+    : '';
+
   const copyReferral = async () => {
     if (!user?.referral_code) return;
     try {
-      await navigator.clipboard.writeText(user.referral_code);
-      showToast('Vendor referral code copied!', 'info');
+      await navigator.clipboard.writeText(inviteUrl || user.referral_code);
+      showToast('Partner referral invite link copied!', 'info');
     } catch {
       showToast(`Your referral code: ${user.referral_code}`, 'info');
     }
@@ -188,10 +194,12 @@ export const VendorPortalPage: React.FC = () => {
 
   const { vendor, orders, overrides, ledger, referrals, financialSummary } = data;
   const isApproved = vendor.approval_status === 'APPROVED';
+  const partnerProfitPerPc = roundCurrency(Math.max(0, 20 - Number(vendor.unit_price_inr || 0)));
+
   const upiIntent = buildUpiIntentUri(
     settings.upi_vpa,
     settings.business_name,
-    financialSummary.balance_due_inr > 0 ? financialSummary.balance_due_inr : Number(payAmount || 175),
+    financialSummary.balance_due_inr > 0 ? financialSummary.balance_due_inr : Number(payAmount || 174),
     `B2B-${vendor.business_name.slice(0, 16)}`
   );
 
@@ -200,7 +208,7 @@ export const VendorPortalPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#FDE68A] bg-[#FFFBEB] p-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="amber">Morning B2B Medu Vada Partner</Badge>
+            <Badge tone="amber">B2B Packaged Donut Partner</Badge>
             <StatusBadge status={vendor.approval_status} />
           </div>
           <h1 className="mt-2 text-2xl font-bold text-[#2D1614] sm:text-3xl">
@@ -220,16 +228,20 @@ export const VendorPortalPage: React.FC = () => {
         <div className="rounded-2xl border border-[#FBBF24] bg-[#FEF3C7] p-4 text-sm text-[#92400E]">
           <strong>Account Status: {vendor.approval_status}.</strong>{' '}
           {vendor.approval_status === 'PENDING'
-            ? 'Our Garia kitchen team is reviewing your stall application and will schedule a morning sample tasting before activating standing deliveries.'
+            ? 'Our Garia kitchen team is reviewing your application and will share your approved wholesale rate sheet and tasting samples before activating daily deliveries.'
             : 'Standing deliveries are currently paused. Contact Admin via support if you wish to resume.'}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Contract Rate"
-          value={`${formatInr(vendor.unit_price_inr)}/pc`}
-          sublabel={`Min ${BRAND_CONFIG.b2bMinDailyQty} pcs/active day`}
+          label="Contract Wholesale Rate"
+          value={isApproved ? `${formatInr(vendor.unit_price_inr)}/pc` : 'Pending Approval'}
+          sublabel={
+            isApproved
+              ? `Est. ₹${partnerProfitPerPc.toFixed(2)} profit/pc at ₹20 MRP`
+              : 'Rates unlock upon approval'
+          }
           accent="amber"
           icon={<Truck className="h-5 w-5" />}
         />
@@ -264,7 +276,7 @@ export const VendorPortalPage: React.FC = () => {
         <Card className="lg:col-span-7">
           <h2 className="text-lg font-bold text-[#2D1614]">7-Day Standing Order Template</h2>
           <p className="mt-1 text-xs text-[#5C3A35]">
-            Auto-locks daily at {settings.b2b_cutoff_hour_ist}:05 IST for next morning’s 6:15 AM delivery. Enter 0 for closed days or &ge; {BRAND_CONFIG.b2bMinDailyQty} pcs.
+            Auto-locks daily at {settings.b2b_cutoff_hour_ist}:05 IST for next morning&apos;s delivery. Enter 0 for closed days or &ge; {BRAND_CONFIG.b2bMinDailyQty} pcs.
           </p>
 
           <form onSubmit={handleSaveStanding} className="mt-5 space-y-4">
@@ -275,7 +287,7 @@ export const VendorPortalPage: React.FC = () => {
                   label={d.label}
                   type="number"
                   min={0}
-                  step={5}
+                  step={1}
                   disabled={!isApproved}
                   value={standing[d.key] ?? 0}
                   onChange={(e) =>
@@ -293,7 +305,7 @@ export const VendorPortalPage: React.FC = () => {
         <Card className="lg:col-span-5">
           <h2 className="text-lg font-bold text-[#2D1614]">One-Day Quantity Override</h2>
           <p className="mt-1 text-xs text-[#5C3A35]">
-            Need extra vadas or pausing a single morning? Submit before {settings.b2b_cutoff_hour_ist}:00 IST prior evening.
+            Need extra donut pouches or pausing a single morning? Submit before {settings.b2b_cutoff_hour_ist}:00 IST prior evening.
           </p>
 
           <form onSubmit={handleSubmitOverride} className="mt-4 space-y-3">
@@ -311,7 +323,7 @@ export const VendorPortalPage: React.FC = () => {
                 label="Requested Qty (Pcs)"
                 type="number"
                 min={0}
-                step={5}
+                step={1}
                 required
                 disabled={!isApproved}
                 value={overrideQty}
@@ -319,11 +331,11 @@ export const VendorPortalPage: React.FC = () => {
               />
             </div>
             <InputField
-              label="Reason (Optional)"
+              label="Reason / Flavour Mix Note (Optional)"
               disabled={!isApproved}
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
-              placeholder="e.g. Festival rush / stall closed"
+              placeholder="e.g. College fest rush / extra Dark Choco"
             />
             <Button type="submit" variant="primary" loading={savingOverride} disabled={!isApproved} className="w-full">
               Submit Override
@@ -348,13 +360,13 @@ export const VendorPortalPage: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
-          <h2 className="text-lg font-bold text-[#2D1614]">Morning Delivery Schedule &amp; History</h2>
+          <h2 className="text-lg font-bold text-[#2D1614]">B2B Delivery Schedule &amp; History</h2>
           {orders.length === 0 ? (
             <div className="mt-4">
               <EmptyState
                 icon={<Truck className="h-6 w-6" />}
-                title="No Morning Deliveries Generated Yet"
-                description="Once approved, daily 8:05 PM IST automation generates your morning delivery tickets here."
+                title="No B2B Deliveries Generated Yet"
+                description="Once approved, daily 8:05 PM IST automation generates your next-morning donut delivery tickets here."
               />
             </div>
           ) : (
@@ -372,7 +384,7 @@ export const VendorPortalPage: React.FC = () => {
                 <tbody className="divide-y divide-[#F6EFE4]">
                   {orders.slice(0, 20).map((ord) => (
                     <tr key={ord.b2b_order_id}>
-                      <td className="py-2.5 pr-3 font-semibold">{ord.order_date}</td>
+                      <td className="py-2.5 pr-3 font-semibold">{String(ord.order_date).slice(0, 10)}</td>
                       <td className="num-tabular py-2.5 pr-3">{ord.quantity_pcs} pcs</td>
                       <td className="num-tabular py-2.5 pr-3">{ord.delivered_qty || 0} pcs</td>
                       <td className="num-tabular py-2.5 pr-3 font-bold">{formatInr(ord.total_inr)}</td>
@@ -433,7 +445,7 @@ export const VendorPortalPage: React.FC = () => {
                 {ledger.slice(0, 5).map((l) => (
                   <div key={l.entry_id} className="flex items-center justify-between rounded-lg bg-[#FFFDF9] px-2.5 py-1.5 border border-[#F6EFE4]">
                     <span className="num-tabular">
-                      {l.entry_date} • <strong>{formatInr(l.amount_inr)}</strong> ({l.utr_ref})
+                      {String(l.entry_date).slice(0, 10)} • <strong>{formatInr(l.amount_inr)}</strong> ({l.utr_ref})
                     </span>
                     <StatusBadge status={l.verification_status} />
                   </div>
@@ -444,11 +456,11 @@ export const VendorPortalPage: React.FC = () => {
 
           <Card className="bg-[#ECFDF5]/60 border-[#A7F3D0]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#065F46]">Neighbour Stall Referral</h3>
+              <h3 className="text-sm font-bold text-[#065F46]">Partner Counter Referral</h3>
               <Share2 className="h-4 w-4 text-[#059669]" />
             </div>
             <p className="mt-1 text-xs text-[#065F46]">
-              Share your code with neighbouring breakfast vendors. Qualified referrals are tracked below.
+              Refer neighbouring tea stalls, station counters, or cafés. Qualified referrals are tracked below.
             </p>
             <div className="mt-3 flex items-center justify-between rounded-xl bg-white px-3.5 py-2 border border-[#A7F3D0]">
               <code className="font-bold text-[#2D1614]">{user?.referral_code}</code>
@@ -457,11 +469,11 @@ export const VendorPortalPage: React.FC = () => {
                 onClick={copyReferral}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[#059669] cursor-pointer"
               >
-                <Copy className="h-3.5 w-3.5" /> Copy
+                <Copy className="h-3.5 w-3.5" /> Copy Link
               </button>
             </div>
             <p className="mt-2 text-[11px] font-semibold text-[#065F46]">
-              Referred Vendors Tracked: {referrals.length}
+              Referred Counters Tracked: {referrals.length}
             </p>
           </Card>
         </div>
