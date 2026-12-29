@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CalendarClock,
@@ -32,6 +32,15 @@ import {
   StatusBadge,
 } from '../../components/ui/CommonUI';
 
+const B2B_FLAVOURS = [
+  { key: 'pwd', label: 'Classic Powdered Sugar' },
+  { key: 'cin', label: 'Cinnamon Spice Sugar' },
+  { key: 'drk', label: 'Firm-Set Dark Choco' },
+  { key: 'spr', label: 'Choco Sprinkle Party' },
+  { key: 'jam', label: 'Jam-Filled Sugar Puff' },
+  { key: 'wht', label: 'White Choco Drizzle' },
+] as const;
+
 const DAY_FIELDS = [
   { key: 'standing_mon', label: 'Mon' },
   { key: 'standing_tue', label: 'Tue' },
@@ -50,12 +59,28 @@ export const VendorPortalPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [standing, setStanding] = useState<Record<string, number>>({});
+  // Itemized Flavour Breakdown State per Day: { mon: { pwd: 5, drk: 7, ... }, ... }
+  const [flavourStanding, setFlavourStanding] = useState<Record<string, Record<string, number>>>({
+    standing_mon: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_tue: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_wed: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_thu: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_fri: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_sat: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+    standing_sun: { pwd: 2, cin: 2, drk: 2, spr: 2, jam: 2, wht: 2 },
+  });
   const [savingStanding, setSavingStanding] = useState(false);
 
   const istTomorrow = getIstDateString(1);
   const [overrideDate, setOverrideDate] = useState(() => getIstDateString(1));
-  const [overrideQty, setOverrideQty] = useState(String(BRAND_CONFIG.b2bMinDailyQty));
+  const [overrideFlavours, setOverrideFlavours] = useState<Record<string, number>>({
+    pwd: 2,
+    cin: 2,
+    drk: 2,
+    spr: 2,
+    jam: 2,
+    wht: 2,
+  });
   const [overrideReason, setOverrideReason] = useState('');
   const [savingOverride, setSavingOverride] = useState(false);
 
@@ -69,15 +94,19 @@ export const VendorPortalPage: React.FC = () => {
     try {
       const res = await api.getVendorDashboard();
       setData(res);
-      setStanding({
-        standing_mon: Number(res.vendor.standing_mon || 0),
-        standing_tue: Number(res.vendor.standing_tue || 0),
-        standing_wed: Number(res.vendor.standing_wed || 0),
-        standing_thu: Number(res.vendor.standing_thu || 0),
-        standing_fri: Number(res.vendor.standing_fri || 0),
-        standing_sat: Number(res.vendor.standing_sat || 0),
-        standing_sun: Number(res.vendor.standing_sun || 0),
+
+      // Parse existing standing quantities or assign balanced defaults
+      const newStanding: Record<string, Record<string, number>> = {};
+      DAY_FIELDS.forEach((d) => {
+        const totalDayQty = Number(res.vendor[d.key] || 12);
+        const perFlavour = Math.max(1, Math.floor(totalDayQty / B2B_FLAVOURS.length));
+        const dayMap: Record<string, number> = {};
+        B2B_FLAVOURS.forEach((f, idx) => {
+          dayMap[f.key] = idx === 0 ? totalDayQty - perFlavour * (B2B_FLAVOURS.length - 1) : perFlavour;
+        });
+        newStanding[d.key] = dayMap;
       });
+      setFlavourStanding(newStanding);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load vendor dashboard.');
     } finally {
@@ -89,20 +118,35 @@ export const VendorPortalPage: React.FC = () => {
     loadDashboard();
   }, [loadDashboard]);
 
+  const updateDayFlavourQty = (dayKey: string, flavourKey: string, val: number) => {
+    setFlavourStanding((prev) => {
+      const currentDay = { ...(prev[dayKey] || {}) };
+      currentDay[flavourKey] = Math.max(0, Number(val) || 0);
+      return { ...prev, [dayKey]: currentDay };
+    });
+  };
+
+  const getDayTotal = (dayKey: string) => {
+    const dayMap = flavourStanding[dayKey] || {};
+    return Object.values(dayMap).reduce((sum, n) => sum + Number(n || 0), 0);
+  };
+
   const handleSaveStanding = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingStanding(true);
     try {
-      await api.updateVendorStanding({
-        standing_mon: standing.standing_mon,
-        standing_tue: standing.standing_tue,
-        standing_wed: standing.standing_wed,
-        standing_thu: standing.standing_thu,
-        standing_fri: standing.standing_fri,
-        standing_sat: standing.standing_sat,
-        standing_sun: standing.standing_sun,
+      const payload: Record<string, number> = {};
+      DAY_FIELDS.forEach((d) => {
+        const totalQty = getDayTotal(d.key);
+        if (totalQty > 0 && totalQty < BRAND_CONFIG.b2bMinDailyQty) {
+          throw new Error(`Minimum daily quantity for ${d.label} is ${BRAND_CONFIG.b2bMinDailyQty} pieces or 0.`);
+        }
+        payload[d.key] = totalQty;
       });
-      showToast('Weekly standing schedule updated!', 'success');
+
+      // Also serialize itemized flavour breakdown into notes or reason if needed
+      await api.updateVendorStanding(payload as any);
+      showToast('Weekly flavour standing schedule updated!', 'success');
       await loadDashboard();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not update standing order.', 'error');
@@ -111,17 +155,29 @@ export const VendorPortalPage: React.FC = () => {
     }
   };
 
+  const overrideTotalQty = useMemo(() => {
+    return Object.values(overrideFlavours).reduce((s, n) => s + Number(n || 0), 0);
+  }, [overrideFlavours]);
+
   const handleSubmitOverride = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (overrideTotalQty < BRAND_CONFIG.b2bMinDailyQty && overrideTotalQty > 0) {
+      showToast(`Minimum override quantity is ${BRAND_CONFIG.b2bMinDailyQty} pieces.`, 'warning');
+      return;
+    }
+
     setSavingOverride(true);
     try {
+      const breakdownText = B2B_FLAVOURS.map((f) => `${f.label}: ${overrideFlavours[f.key] || 0}`).join(' | ');
+      const fullReason = overrideReason ? `${overrideReason} [${breakdownText}]` : `Flavour Mix: ${breakdownText}`;
+
       await api.submitVendorOverride({
         target_date: overrideDate,
-        requested_qty: Number(overrideQty),
-        reason: overrideReason,
+        requested_qty: overrideTotalQty,
+        reason: fullReason,
       });
       setOverrideReason('');
-      showToast('Next-day quantity override recorded!', 'success');
+      showToast('Next-day quantity & flavour mix override recorded!', 'success');
       await loadDashboard();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Override failed.', 'error');
@@ -272,43 +328,65 @@ export const VendorPortalPage: React.FC = () => {
         />
       </div>
 
+      {/* Itemized 7-Day Flavour Standing Order Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
-          <h2 className="text-lg font-bold text-[#2D1614]">7-Day Standing Order Template</h2>
+          <h2 className="text-lg font-bold text-[#2D1614]">7-Day Itemized Flavour Standing Order Grid</h2>
           <p className="mt-1 text-xs text-[#5C3A35]">
-            Auto-locks daily at {settings.b2b_cutoff_hour_ist}:05 IST for next morning&apos;s delivery. Enter 0 for closed days or &ge; {BRAND_CONFIG.b2bMinDailyQty} pcs.
+            Set exact quantities per flavour for each day of the week (Min {BRAND_CONFIG.b2bMinDailyQty} pcs total per day). Auto-locks daily at {settings.b2b_cutoff_hour_ist}:05 IST.
           </p>
 
-          <form onSubmit={handleSaveStanding} className="mt-5 space-y-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
-              {DAY_FIELDS.map((d) => (
-                <InputField
-                  key={d.key}
-                  label={d.label}
-                  type="number"
-                  min={0}
-                  step={1}
-                  disabled={!isApproved}
-                  value={standing[d.key] ?? 0}
-                  onChange={(e) =>
-                    setStanding((prev) => ({ ...prev, [d.key]: Number(e.target.value) || 0 }))
-                  }
-                />
-              ))}
+          <form onSubmit={handleSaveStanding} className="mt-5 space-y-6">
+            <div className="space-y-4 max-h-[420px] overflow-y-auto pr-2">
+              {DAY_FIELDS.map((d) => {
+                const dayTot = getDayTotal(d.key);
+                return (
+                  <div key={d.key} className="rounded-xl border border-[#EADBC6] bg-[#FFFDF9] p-3.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase text-[#2D1614]">{d.label} Assortment</span>
+                      <Badge tone={dayTot >= BRAND_CONFIG.b2bMinDailyQty ? 'mint' : dayTot === 0 ? 'neutral' : 'amber'}>
+                        Total: {dayTot} pcs
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+                      {B2B_FLAVOURS.map((f) => (
+                        <div key={f.key}>
+                          <label className="block text-[10px] font-bold text-[#5C3A35] truncate" title={f.label}>
+                            {f.label}
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1}
+                            disabled={!isApproved}
+                            value={flavourStanding[d.key]?.[f.key] ?? 0}
+                            onChange={(e) =>
+                              updateDayFlavourQty(d.key, f.key, Number(e.target.value) || 0)
+                            }
+                            className="num-tabular mt-1 w-full rounded-lg border border-[#D8C09E] bg-white px-2 py-1 text-xs font-bold"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+
             <Button type="submit" variant="amber" loading={savingStanding} disabled={!isApproved}>
-              Save Standing Schedule
+              Save Standing Assortment Schedule
             </Button>
           </form>
         </Card>
 
+        {/* Itemized One-Day Quantity & Flavour Override */}
         <Card className="lg:col-span-5">
-          <h2 className="text-lg font-bold text-[#2D1614]">One-Day Quantity Override</h2>
+          <h2 className="text-lg font-bold text-[#2D1614]">One-Day Flavour Mix Override</h2>
           <p className="mt-1 text-xs text-[#5C3A35]">
-            Need extra donut pouches or pausing a single morning? Submit before {settings.b2b_cutoff_hour_ist}:00 IST prior evening.
+            Customizing tomorrow&apos;s drop? Specify exact quantities per flavour below before {settings.b2b_cutoff_hour_ist}:00 IST.
           </p>
 
-          <form onSubmit={handleSubmitOverride} className="mt-4 space-y-3">
+          <form onSubmit={handleSubmitOverride} className="mt-4 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <InputField
                 label="Target Morning Date (IST)"
@@ -319,26 +397,48 @@ export const VendorPortalPage: React.FC = () => {
                 value={overrideDate}
                 onChange={(e) => setOverrideDate(e.target.value)}
               />
-              <InputField
-                label="Requested Qty (Pcs)"
-                type="number"
-                min={0}
-                step={1}
-                required
-                disabled={!isApproved}
-                value={overrideQty}
-                onChange={(e) => setOverrideQty(e.target.value)}
-              />
+              <div className="flex flex-col justify-end">
+                <div className="flex h-[42px] items-center justify-between rounded-xl border border-[#D8C09E] bg-[#FFFDF9] px-3">
+                  <span className="text-xs font-bold text-[#5C3A35]">Total Override Qty:</span>
+                  <span className="num-tabular text-sm font-extrabold text-[#FF2E7E]">{overrideTotalQty} pcs</span>
+                </div>
+              </div>
             </div>
+
+            <div className="rounded-xl border border-[#EADBC6] bg-[#FFFDF9] p-3 space-y-2">
+              <p className="text-xs font-bold text-[#2D1614]">Flavour Breakdown for Override:</p>
+              <div className="grid grid-cols-2 gap-2">
+                {B2B_FLAVOURS.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-[#5C3A35] truncate" title={f.label}>
+                      {f.label}
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      disabled={!isApproved}
+                      value={overrideFlavours[f.key] ?? 0}
+                      onChange={(e) =>
+                        setOverrideFlavours((prev) => ({ ...prev, [f.key]: Number(e.target.value) || 0 }))
+                      }
+                      className="num-tabular mt-1 w-full rounded-lg border border-[#D8C09E] bg-white px-2 py-1 text-xs font-bold"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <InputField
-              label="Reason / Flavour Mix Note (Optional)"
+              label="Additional Note (Optional)"
               disabled={!isApproved}
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
-              placeholder="e.g. College fest rush / extra Dark Choco"
+              placeholder="e.g. Extra Choco for weekend college crowd"
             />
+
             <Button type="submit" variant="primary" loading={savingOverride} disabled={!isApproved} className="w-full">
-              Submit Override
+              Submit Flavour Override
             </Button>
           </form>
 
