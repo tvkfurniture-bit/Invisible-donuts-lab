@@ -1,21 +1,21 @@
 import { PublicSettings } from '../types';
 
-function readEnv(key: string): string {
+function getStaticEnv(getter: () => string | undefined): string {
   try {
-    const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-    return env && env[key] ? String(env[key]).trim() : '';
+    return String(getter() || '').trim();
   } catch {
     return '';
   }
 }
 
-export const GAS_WEBAPP_URL = readEnv('VITE_GAS_WEBAPP_URL');
+// Direct static property access is required so Vite replaces it at build time
+export const GAS_WEBAPP_URL = getStaticEnv(() => import.meta.env.VITE_GAS_WEBAPP_URL);
 
 export function isBackendConfigured(): boolean {
   return (
     Boolean(GAS_WEBAPP_URL) &&
     GAS_WEBAPP_URL.startsWith('https://script.google.com/') &&
-    !GAS_WEBAPP_URL.includes('https://script.google.com/macros/s/AKfycbxi_lPLyys3NX9A9OZk6YkWUZLn2M2fml5VxY2iXN8Y0ANFADYVV8g6139GTtwzJkJn/exec')
+    !GAS_WEBAPP_URL.includes('REPLACE_WITH_YOUR_DEPLOYMENT_ID')
   );
 }
 
@@ -23,11 +23,11 @@ export const BRAND_CONFIG = {
   name: 'Invisible Donut Lab',
   shortName: 'IDL',
   location: 'Boalia, Garia, Kolkata, West Bengal',
-  facilityModel: '5-Zone 2BHK Micro-Bakery (Phase 1 Manual Yeast Donuts)',
-  shift1Label: 'Phase 2 Expansion: Morning B2B Medu Vada (5:30 AM – 9:30 AM)',
+  facilityModel: '5-Zone 2BHK Micro-Bakery (Fresh Yeast Donuts)',
+  shift1Label: 'Morning B2B Supply (Tea Stalls, Stations & Canteens)',
   middayQaLabel: 'Sanitation & Filtered Sweet Oil QA Gate',
-  shift2Label: 'Phase 1 Primary Shift: Mini Donuts (2:00 PM – 8:00 PM)',
-  ofs01CapacityPerHour: 180, // Retained for optional Phase 2 B2B throughput estimates
+  shift2Label: 'Afternoon/Evening B2C 6-Pc Mini Donuts (2:00 PM – 8:00 PM)',
+  ofs01CapacityPerHour: 180,
   capitalCapInr: 40000,
   b2bMinDailyQty: 50,
   b2bDefaultCutoffHourIst: 20, // 8:00 PM IST
@@ -50,10 +50,10 @@ export const DEFAULT_PUBLIC_SETTINGS: PublicSettings = {
   business_name: BRAND_CONFIG.name,
   facility_address: BRAND_CONFIG.location,
   upi_vpa: '',
-  whatsapp_number: readEnv('VITE_BUSINESS_WHATSAPP') || '919875450661',
-  zomato_url: readEnv('VITE_ZOMATO_URL'),
-  swiggy_url: readEnv('VITE_SWIGGY_URL'),
-  gbp_url: readEnv('VITE_GBP_URL'),
+  whatsapp_number: getStaticEnv(() => import.meta.env.VITE_BUSINESS_WHATSAPP) || '919875450661',
+  zomato_url: getStaticEnv(() => import.meta.env.VITE_ZOMATO_URL),
+  swiggy_url: getStaticEnv(() => import.meta.env.VITE_SWIGGY_URL),
+  gbp_url: getStaticEnv(() => import.meta.env.VITE_GBP_URL),
   local_delivery_fee_inr: BRAND_CONFIG.auditedUnitEconomics.localDeliveryFeeInr,
   free_delivery_threshold_inr: BRAND_CONFIG.auditedUnitEconomics.freeDeliveryThresholdInr,
   viral_offer_text: 'Pool ₹350+ with friends for FREE Garia delivery & share your invite link!',
@@ -68,25 +68,18 @@ export const CONFIGURABLE_SOCIAL_LINKS = [
   { key: 'gbp', label: 'Google Business Profile', url: '' },
 ];
 
-/**
- * 7-Day Manual Yeast Donut Launch Playbook + Optional Phase 2 B2B Gate.
- * Retains exact Settings keys for backward compatibility with existing Sheets data.
- */
 export const PRELAUNCH_STAGE_LABELS: Array<{ key: string; title: string; detail: string }> = [
-  { key: 'stage0_b2b_pitch_3_vendors', title: 'Day 1: 2BHK Clean & 5-Zone Prep', detail: 'Sanitize Room 1 (Dough/Proofing), Kitchen (Frying), Room 2 (Glaze/Pack) & Hall.' },
+  { key: 'stage0_b2b_pitch_3_vendors', title: 'Day 1: Kitchen Clean & 5-Zone Prep', detail: 'Sanitize Dough/Proofing, Frying, Glaze/Pack & Dispatch zones.' },
   { key: 'stage1_2bhk_5zone_clean', title: 'Day 2: 12" Exhaust & Pest Mesh', detail: 'Mount kitchen window exhaust fan & install velcro insect mesh on all vents.' },
   { key: 'stage2_16a_socket_exhaust', title: 'Day 3: FSSAI Basic & Safety Kit', detail: 'Apply FoSCoS Basic Reg (₹100/yr) & mount 2kg ABC dry powder extinguisher.' },
   { key: 'stage3_wholesale_procurement', title: 'Day 4: Kneader & Stock (~₹22.2k)', detail: 'Procure Stand Dough Kneader, probe thermometer, cutters, 6-pc boxes & Posta stock.' },
   { key: 'stage4_fssai_basic_reg', title: 'Day 5: Scratch Batch & Cost Lock', detail: 'Knead 1 batch, fry at 175–180°C, count exact yield & save Per-SKU Cost in Admin.' },
-  { key: 'stage5_ofs01_boil_test', title: 'Day 6: Shoot & Link Real Photos', detail: 'Photograph all 9 glazed 6-pc packs & link via ./images/ or Drive in SKU Manager.' },
-  { key: 'stage6_batter_90min_changeover', title: 'Day 7: Sync Google Business Profile', detail: 'Add website URL, 2:00–8:00 PM hours & ₹99/₹119 6-pc menu on your live GBP listing.' },
+  { key: 'stage5_ofs01_boil_test', title: 'Day 6: Shoot & Link Real Photos', detail: 'Photograph all glazed 6-pc packs & link via ./images/ or Drive in SKU Manager.' },
+  { key: 'stage6_batter_90min_changeover', title: 'Day 7: Sync Google Business Profile', detail: 'Add website URL, 2:00–8:00 PM hours & 6-pc menu on your live GBP listing.' },
   { key: 'stage7_shift1_b2b_pilot', title: 'Launch: Direct & Free-Delivery Drop', detail: 'Broadcast ₹350+ Free Garia Delivery group-buy offer on WhatsApp & GBP.' },
-  { key: 'stage8_shift2_gbp_launch', title: 'Phase 2 (Optional): Morning B2B', detail: 'Activate morning Medu Vada B2B stalls once afternoon donut cash flow is stable.' },
+  { key: 'stage8_shift2_gbp_launch', title: 'Scale: B2B Counter Supply', detail: 'Supply stamped single-piece pouches to tea stalls, railway counters & canteens.' },
 ];
 
-/**
- * Returns YYYY-MM-DD strictly in Asia/Kolkata (IST) timezone.
- */
 export function getIstDateString(offsetDays = 0): string {
   const now = new Date();
   const shifted = new Date(now.getTime() + offsetDays * 24 * 60 * 60 * 1000);
@@ -112,9 +105,6 @@ export function formatInr(amount: number, showDecimals = true): string {
   }).format(num);
 }
 
-/**
- * Deterministic B2B Morning Batter & Machine Throughput Calculator (Phase 2 B2B)
- */
 export function calculateBatterRequirements(totalVadas: number) {
   const pcs = Math.max(0, Math.floor(Number(totalVadas) || 0));
   const rawBatterKg = roundCurrency(
@@ -128,9 +118,6 @@ export function calculateBatterRequirements(totalVadas: number) {
   return { pcs, rawBatterKg, dryUradDalKg, ofsHours, cogsInr };
 }
 
-/**
- * Deterministic B2B Vendor Margin & Time-Savings Calculator
- */
 export function calculateB2BVendorEconomics(
   dailyQty: number,
   wholesalePriceInr = 3.5,
@@ -154,9 +141,6 @@ export function calculateB2BVendorEconomics(
   };
 }
 
-/**
- * Deterministic B2C Channel Margin Calculator (Direct vs Zomato/Swiggy)
- */
 export function calculateB2CChannelEconomics(
   grossPriceInr: number,
   discountInr: number,
@@ -185,9 +169,6 @@ export function calculateB2CChannelEconomics(
   };
 }
 
-/**
- * Deterministic Hyperlocal Delivery Fee Calculator (Group-Buy Free Delivery Upsell)
- */
 export function calculateDirectDeliveryFee(
   subtotalInr: number,
   fulfillmentType: 'PICKUP_GARIA' | 'LOCAL_DELIVERY',
