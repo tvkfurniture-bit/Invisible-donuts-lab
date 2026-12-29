@@ -16,17 +16,17 @@ import {
 } from '../../components/ui/CommonUI';
 
 /* ============================================================================
- * HOW IT WORKS — ZONED 2BHK FACILITY & PRODUCTION WORKFLOW
+ * HOW IT WORKS — KITCHEN WORKFLOW & ZONE SEPARATION
  * ============================================================================ */
 export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({
   onNavigate,
 }) => {
   const zones = [
-    { zone: 'Room 1: Dough Kneading & Proofing Zone', desc: 'Dedicated stand dough kneader, 1g precision weighing scale for yeast & bread improver, ring-cutting board, and covered proofing trays.' },
-    { zone: 'Kitchen / Balcony: Hot Frying Zone', desc: '12-inch exhaust fan, wide heavy-bottom frying pan with digital oil probe thermometer (175–180°C), and filtered sweet-oil storage drum.' },
-    { zone: 'Room 2: Clean Glaze & 6-Pc Pack Zone', desc: 'Double-boiler chocolate melting pots, wire cooling racks, Morde chocolate & toppings station, and tamper-sealed 6-piece kraft box packing.' },
-    { zone: 'Hall: Dispatch & Admin Zone', desc: 'Order staging counter for Boalia/Garia pickups, local delivery rider handoffs, and Zomato/Swiggy dispatch.' },
-    { zone: 'Washroom: Deep Sanitation', desc: 'Dedicated basin for degreasing kneading bowls, strainers, cutters, and trays with food-grade sanitizer.' },
+    { zone: 'Zone 1: Dough Kneading & Proofing', desc: 'Dedicated stand dough kneader, 1g precision weighing scale for yeast & bread improver, ring-cutting board, and covered proofing trays.' },
+    { zone: 'Zone 2: Temp-Controlled Frying', desc: '12-inch exhaust fan, wide heavy-bottom frying pan with digital oil probe thermometer (175–180°C), and filtered sweet-oil storage drum.' },
+    { zone: 'Zone 3: Clean Glaze & Packing', desc: 'Double-boiler chocolate melting pots, wire cooling racks, Morde chocolate & toppings station, and sealed 6-piece boxes & B2B pouches.' },
+    { zone: 'Zone 4: Dispatch & Rider Handoff', desc: 'Order staging counter for Boalia/Garia pickups, local delivery rider handoffs, and morning B2B counter dispatches.' },
+    { zone: 'Zone 5: Deep Sanitation', desc: 'Dedicated wash station for degreasing kneading bowls, strainers, cutters, and trays with food-grade sanitizer.' },
   ];
 
   return (
@@ -34,17 +34,17 @@ export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }>
       <div className="max-w-3xl">
         <Badge tone="sprinkle">Operational Architecture</Badge>
         <h1 className="mt-2 text-3xl font-bold text-[#2D1614] sm:text-4xl">
-          How Our Zoned 2BHK Micro-Kitchen Works
+          How Our Kitchen Works
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#5C3A35]">
-          {BRAND_CONFIG.name} operates from a dedicated 2BHK production unit in {BRAND_CONFIG.location}. Spatial zoning separates dough kneading, high-heat frying, and clean chocolate glazing—ready for Phase 2 morning B2B expansion.
+          {BRAND_CONFIG.name} operates from a dedicated micro-bakery unit in {BRAND_CONFIG.location}. Clear zone separation isolates raw dough kneading, precision frying, and clean chocolate glazing for both consumer 6-piece boxes and B2B retail counter packs.
         </p>
       </div>
 
       <DualShiftKitchenDiagram />
 
       <div>
-        <h2 className="text-2xl font-bold text-[#2D1614]">5-Zone Spatial Isolation Matrix</h2>
+        <h2 className="text-2xl font-bold text-[#2D1614]">5-Zone Kitchen Hygiene Matrix</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {zones.map((z) => (
             <Card key={z.zone}>
@@ -58,11 +58,11 @@ export const HowItWorksPage: React.FC<{ onNavigate: (path: RoutePath) => void }>
       <div className="flex flex-wrap gap-4 rounded-3xl border border-[#FFC9E1] bg-[#FFE4F0]/50 p-6 sm:p-8 items-center justify-between">
         <div>
           <h3 className="text-xl font-bold text-[#2D1614]">Ready to Taste or Partner?</h3>
-          <p className="mt-1 text-sm text-[#5C3A35]">Order fresh 6-piece mini donut packs or register interest for Phase 2 morning B2B supply.</p>
+          <p className="mt-1 text-sm text-[#5C3A35]">Order fresh 6-piece mini donut packs or apply for B2B wholesale counter supply.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="primary" onClick={() => onNavigate('/menu')}>Explore Mini Donuts</Button>
-          <Button variant="amber" onClick={() => onNavigate('/b2b-supply')}>Phase 2 B2B Supply</Button>
+          <Button variant="amber" onClick={() => onNavigate('/b2b-supply')}>B2B Supply</Button>
         </div>
       </div>
     </div>
@@ -81,20 +81,20 @@ export const AboutPage: React.FC<{ onNavigate: (path: RoutePath) => void }> = ({
         Lean Micro-Bakery Manufacturing in Garia, Kolkata
       </h1>
       <p className="text-base leading-relaxed text-[#5C3A35]">
-        <strong>{settings.business_name}</strong> was founded to build a disciplined, capital-efficient local food brand without heavy commercial real-estate overhead. Starting lean in Phase 1 with hand-cut, yeast-raised mini donuts packed in standardized 6-piece boxes, our Boalia 2BHK kitchen is engineered to expand cleanly into morning B2B manufacturing in Phase 2.
+        <strong>{settings.business_name}</strong> was founded to build a disciplined, capital-efficient local donut brand without heavy commercial real-estate overhead. From our Boalia, Garia kitchen, we serve both direct consumers (6-piece celebration &amp; craving boxes) and local B2B retail counters (individually sealed fresh single-piece pouches).
       </p>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Card className="bg-[#FFE4F0]/50 border-[#FFC9E1]">
-          <h2 className="text-lg font-bold text-[#BE1255]">Phase 1 Launch: Craft Mini Donuts</h2>
+          <h2 className="text-lg font-bold text-[#BE1255]">B2C Storefront: 6-Piece Mini Donut Boxes</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-            Fresh batches of enriched yeast dough are kneaded, proofed, hand-cut, fried at controlled oil temperatures, and glazed warm in Room 2 across Classics, Chocolate Lab, and Signature Lab 6-piece packs.
+            Fresh batches of enriched yeast dough are kneaded, proofed, hand-cut, fried at controlled oil temperatures, and glazed warm across Classics, Chocolate Lab, and Signature Lab 6-piece packs.
           </p>
         </Card>
         <Card className="bg-[#FFFBEB] border-[#FDE68A]">
-          <h2 className="text-lg font-bold text-[#92400E]">Phase 2 Scale: Morning B2B Supply</h2>
+          <h2 className="text-lg font-bold text-[#92400E]">B2B Supply: Tea Stalls, Stations &amp; Canteens</h2>
           <p className="mt-2 text-sm leading-relaxed text-[#5C3A35]">
-            Once afternoon consumer demand stabilizes, our morning shift infrastructure is built to supply standardized Medu Vadas to neighbouring Garia breakfast stalls on recurring daily schedules.
+            We supply palm-sized soft yeast donuts in individually sealed, stamped food-grade pouches across 6 fast-moving flavours—helping local counters boost daily impulse sales.
           </p>
         </Card>
       </div>
@@ -148,7 +148,7 @@ export const ContactPage: React.FC = () => {
           <Badge tone="mint">Direct Support &amp; Party Catering</Badge>
           <h1 className="text-3xl font-bold text-[#2D1614]">Contact {settings.business_name}</h1>
           <p className="text-sm leading-relaxed text-[#5C3A35]">
-            Planning a birthday celebration, office 6-pack drop, or bulk order in Garia? Send us a message or connect directly on WhatsApp.
+            Planning a birthday celebration, office 6-pack drop, or B2B counter supply inquiry in Garia? Send us a message or connect directly on WhatsApp.
           </p>
 
           <Card>
@@ -161,7 +161,7 @@ export const ContactPage: React.FC = () => {
             </div>
             <div className="mt-4 pt-4 border-t border-[#F6EFE4]">
               <a
-                href={buildWhatsAppUrl(settings.whatsapp_number, 'Hi Invisible Donut Lab! I have an inquiry.')}
+                href={buildWhatsAppUrl(settings.whatsapp_number, 'Hi Invisible Donuts Lab! I have an inquiry.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#047857]"
@@ -199,7 +199,7 @@ export const ContactPage: React.FC = () => {
                     options={[
                       { value: 'GENERAL', label: 'General Question' },
                       { value: 'CATERING', label: 'Party / Office Donut Packs' },
-                      { value: 'B2B_INQUIRY', label: 'Morning Medu Vada B2B Supply' },
+                      { value: 'B2B_INQUIRY', label: 'B2B Wholesale Donut Supply' },
                       { value: 'ORDER_ISSUE', label: 'Order Support' },
                     ]}
                   />
@@ -210,7 +210,7 @@ export const ContactPage: React.FC = () => {
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell us your pack count, event date, or question..."
+                  placeholder="Tell us your pack count, event date, or stall location..."
                 />
                 <Button type="submit" loading={sending} leftIcon={<Send className="h-4 w-4" />}>
                   Submit Inquiry
@@ -229,9 +229,9 @@ export const ContactPage: React.FC = () => {
  * ============================================================================ */
 export const FaqsPage: React.FC = () => {
   const items = [
-    { q: 'Where are you located?', a: 'Our production kitchen operates in Boalia, Garia, Kolkata, serving hyperlocal B2C orders across Garia, Balia, Mahamayatala, and Naktala.' },
-    { q: 'What ingredients are used in your mini donuts?', a: 'Our mini donuts are kneaded fresh from enriched yeast dough (containing refined wheat flour, butter, milk powder, sugar, and eggs), fried at 175–180°C, and glazed warm.' },
-    { q: 'How can I get FREE Garia delivery?', a: 'Direct website orders of ₹350 or more automatically unlock FREE hyperlocal delivery in Garia—pool 3–4 packs with friends or family!' },
+    { q: 'Where are you located?', a: 'Our production kitchen operates in Boalia, Garia, Kolkata, serving hyperlocal B2C orders across Garia, Balia, Mahamayatala, and Naktala, as well as B2B retail stalls.' },
+    { q: 'What ingredients are used in your mini donuts?', a: 'Our donuts are kneaded fresh from enriched yeast dough (containing refined wheat flour, butter, milk powder, sugar, and eggs), fried at 175–180°C, and glazed warm.' },
+    { q: 'How can I get FREE Garia delivery?', a: 'Direct website orders of ₹350 or more automatically unlock FREE hyperlocal delivery in Garia—pool boxes with friends or family!' },
     { q: 'How do direct UPI payments work?', a: 'To keep prices fair with 0% payment-gateway or aggregator fees, you can pay directly via UPI and submit your UTR reference for verification inside your portal.' },
   ];
   return (
@@ -260,7 +260,7 @@ export const PrivacyPolicyPage: React.FC = () => (
     </div>
     <h1 className="text-3xl font-bold text-[#2D1614]">Privacy Policy</h1>
     <p>
-      <strong>Invisible Donut Lab</strong> collects only the information necessary to process direct mini donut pre-orders, manage B2B supply inquiries, verify UPI UTR references, and send transactional order notifications.
+      <strong>Invisible Donuts Lab</strong> collects only the information necessary to process direct donut pre-orders, manage approved B2B supply accounts, verify UPI UTR references, and send transactional order notifications.
     </p>
     <p>
       Account credentials are protected using salted cryptographic password hashes. Session tokens are stored only in your browser’s temporary <code>sessionStorage</code> and expire automatically. We do not sell customer data or run third-party advertising trackers.
@@ -278,7 +278,7 @@ export const TermsPage: React.FC = () => (
       <strong>B2C Direct Pre-Orders:</strong> Fresh mini donut 6-piece packs are prepared to order during the 2:00 PM – 8:00 PM IST shift. Hyperlocal delivery orders below the free-delivery threshold carry the configured local rider fee. Orders requiring UPI verification enter production once payment reference or confirmation is verified by the kitchen team.
     </p>
     <p>
-      <strong>B2B Morning Supply (Phase 2):</strong> Minimum standing order is {BRAND_CONFIG.b2bMinDailyQty} pieces per active day. Next-morning quantity overrides must be submitted before 8:00 PM IST. Unless explicitly granted credit by Admin, deliveries are settled on Cash or verified UPI upon morning handoff.
+      <strong>B2B Wholesale Supply:</strong> Wholesale partner rates and daily order tools are accessible strictly after Admin approval. Next-day quantity overrides must be submitted before 8:00 PM IST. Unless explicitly granted credit by Admin, deliveries are settled on Spot Cash or verified UPI upon handoff.
     </p>
   </div>
 );
